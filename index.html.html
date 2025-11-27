@@ -1,0 +1,3156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Commovo Employee Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --orange: #f97316;
+      --orange-soft: #ffedd5;
+      --bg-dark: #0f172a;
+      --card-bg: #ffffff;
+      --muted: #64748b;
+      --border-soft: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #020617 60%);
+      display: flex;
+      justify-content: center;
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      background: linear-gradient(180deg, #0b1220 0%, #020617 45%, #020617 100%);
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      color: #e5e7eb;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-inner {
+      flex: 1;
+      padding: 16px 16px 88px 16px;
+    }
+
+    .brand-header {
+      padding: 8px 4px 4px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .brand-logo-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, var(--orange), var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #0f172a;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.7);
+    }
+
+    .brand-name {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .login-screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      padding: 32px 18px 110px;
+    }
+
+    .login-hero {
+      margin-top: 36px;
+      text-align: left;
+    }
+
+    .login-kicker {
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .login-title {
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: #f9fafb;
+      margin-bottom: 10px;
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: #9ca3af;
+      max-width: 300px;
+    }
+
+    .login-map-shell {
+      margin-top: 26px;
+      border-radius: 26px;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(37,99,235,0.9), rgba(249,115,22,0.95));
+      box-shadow: var(--shadow-soft);
+    }
+
+    .login-map-inner {
+      border-radius: 22px;
+      background: radial-gradient(circle at 10% 0%, #0f172a 0%, #020617 60%);
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-map {
+      height: 160px;
+      border-radius: 18px;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-road {
+      position: absolute;
+      background: #111827;
+    }
+
+    .mini-road.main {
+      width: 100%;
+      height: 32px;
+      left: 0;
+      top: 60%;
+      transform: translateY(-50%);
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.6);
+    }
+
+    .mini-road.cross {
+      width: 26px;
+      height: 100%;
+      left: 55%;
+      top: 0;
+      transform: translateX(-50%);
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.7);
+    }
+
+    .mini-lane {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0 12px,
+        #e5e7eb 12px 16px
+      );
+      opacity: 0.7;
+    }
+
+    .mini-pin {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #020617;
+      box-shadow: 0 10px 18px rgba(15, 23, 42, 0.75);
+      transform: translate(-50%, -50%);
+    }
+
+    .mini-pin.driver {
+      background: var(--blue-soft);
+      left: 16%;
+      top: 60%;
+    }
+
+    .mini-pin.work {
+      background: var(--orange-soft);
+      left: 82%;
+      top: 60%;
+    }
+
+    .mini-pin.rider {
+      background: #e5e7eb;
+      left: 50%;
+      top: 60%;
+      font-size: 10px;
+    }
+
+    .mini-route {
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      top: 60%;
+      transform: translateY(-50%);
+      height: 3px;
+      background-image: linear-gradient(
+        to right,
+        rgba(59,130,246,0.9),
+        rgba(249,115,22,0.95)
+      );
+      opacity: 0.9;
+      border-radius: 999px;
+    }
+
+    .login-map-fab {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(15,23,42,0.94);
+      border-radius: 999px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #e5e7eb;
+      border: 1px solid rgba(148,163,184,0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    .login-map-fab-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.4);
+    }
+
+    .login-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .role-btn {
+      border-radius: 999px;
+      padding: 12px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, color 0.12s ease;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+    }
+
+    .role-btn span.label {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+
+    .role-btn span.label small {
+      font-size: 11px;
+      font-weight: 500;
+      color: #cbd5f5;
+      opacity: 0.85;
+    }
+
+    .role-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+    }
+
+    .role-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px rgba(15,23,42,0.65);
+      background: linear-gradient(135deg, var(--blue), #4f46e5);
+      color: #eff6ff;
+    }
+
+    .role-btn:hover .role-chip {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: rgba(248, 250, 252, 0.9);
+    }
+
+    .login-footer {
+      margin-top: 26px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: left;
+      max-width: 320px;
+    }
+
+    .login-footer span {
+      color: #9ca3af;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      margin-top: 4px;
+    }
+
+    .hello-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    .role-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .role-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+    }
+
+    .date-text {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: var(--radius-lg);
+      padding: 12px 12px 10px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(30, 64, 175, 0.5);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.5);
+    }
+
+    .card.soft {
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.11), rgba(15, 23, 42, 0.97));
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .stat-pill {
+      border-radius: 14px;
+      padding: 6px 8px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 52px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .stat-value.accent {
+      color: #bfdbfe;
+    }
+
+    .stat-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .state-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+    }
+
+    .state-chip.green {
+      border-color: rgba(34, 197, 94, 0.7);
+      background: rgba(22, 163, 74, 0.12);
+      color: #bbf7d0;
+    }
+
+    .state-chip.red {
+      border-color: rgba(248, 113, 113, 0.8);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fecaca;
+    }
+
+    .state-chip.orange {
+      border-color: rgba(249, 115, 22, 0.8);
+      background: rgba(249, 115, 22, 0.12);
+      color: #fed7aa;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 1);
+    }
+
+    .dot.green {
+      background: var(--success);
+    }
+
+    .dot.red {
+      background: var(--danger);
+    }
+
+    .dot.orange {
+      background: var(--warning);
+    }
+
+    .availability-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 6px;
+      gap: 6px;
+    }
+
+    .availability-days {
+      display: flex;
+      gap: 4px;
+    }
+
+    .day-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+
+    .day-badge.on {
+      background: rgba(22, 163, 74, 0.18);
+      border-color: rgba(34, 197, 94, 0.9);
+    }
+
+    .day-badge.off {
+      opacity: 0.4;
+    }
+
+    .inline-btn-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      flex: 1;
+      min-width: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      padding: 7px 8px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .pill-btn.yes {
+      border-color: rgba(34, 197, 94, 0.85);
+    }
+
+    .pill-btn.no {
+      border-color: rgba(248, 113, 113, 0.9);
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.6);
+    }
+
+    .pill-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .pill-btn-label {
+      font-weight: 500;
+    }
+
+    .pill-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .map-card {
+      background: radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), rgba(15, 23, 42, 0.98));
+      border-radius: 22px;
+      border: 1px solid rgba(30, 64, 175, 0.65);
+      padding: 10px 10px 10px;
+      margin-top: 8px;
+      margin-bottom: 12px; /* add spacing below map segments */
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.7);
+    }
+
+    .map-shell {
+      border-radius: 18px;
+      overflow: hidden;
+      height: 210px;
+      background: #020617;
+      position: relative;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(55,65,81,0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(55,65,81,0.28) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mix-blend-mode: soft-light;
+      opacity: 0.9;
+    }
+
+    .map-road-main {
+      position: absolute;
+      width: 100%;
+      height: 36px;
+      left: 0;
+      top: 64%;
+      transform: translateY(-50%);
+      background: #020617;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .map-road-cross {
+      position: absolute;
+      width: 32px;
+      height: 100%;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      background: #020617;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.95);
+    }
+
+    .map-lane-dashed {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0 16px,
+        #e5e7eb 16px 22px
+      );
+      opacity: 0.7;
+    }
+
+    .map-route-main {
+      position: absolute;
+      height: 4px;
+      border-radius: 999px;
+      background-image: linear-gradient(to right, #60a5fa, #f97316);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.7);
+    }
+
+    .map-route-driver {
+      top: 64%;
+      left: 12%;
+      right: 12%;
+      transform: translateY(-50%);
+    }
+
+    .map-route-rider {
+      top: 64%;
+      left: 15%;
+      right: 15%;
+      transform: translateY(-50%);
+    }
+
+    .map-pin {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 12px 22px rgba(15, 23, 42, 0.9);
+      color: #020617;
+      transform: translate(-50%, -50%);
+    }
+
+    .map-pin.driver {
+      background: var(--blue-soft);
+      left: 12%;
+      top: 64%;
+    }
+
+    .map-pin.r1 {
+      background: #fef9c3;
+      left: 28%;
+      top: 64%;
+    }
+
+    .map-pin.r2 {
+      background: #fee2e2;
+      left: 44%;
+      top: 64%;
+    }
+
+    .map-pin.r3 {
+      background: #e0e7ff;
+      left: 60%;
+      top: 64%;
+    }
+
+    .map-pin.r4 {
+      background: #cffafe;
+      left: 76%;
+      top: 64%;
+    }
+
+    .map-pin.work {
+      background: var(--orange-soft);
+      left: 88%;
+      top: 64%;
+    }
+
+    .map-pin.you {
+      background: #fef9c3;
+      left: 36%;
+      top: 64%;
+    }
+
+    .map-pin.pickup {
+      background: #e0e7ff;
+      left: 56%;
+      top: 64%;
+    }
+
+    .map-legend {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: #e5e7eb;
+      backdrop-filter: blur(12px);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .legend-dot.driver {
+      background: #bfdbfe;
+    }
+
+    .legend-dot.rider {
+      background: #fecaca;
+    }
+
+    .legend-dot.you {
+      background: #fef9c3;
+    }
+
+    .legend-dot.pickup {
+      background: #e0e7ff;
+    }
+
+    .legend-dot.work {
+      background: #fed7aa;
+    }
+
+    .map-footer-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.94);
+      border-radius: 999px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      backdrop-filter: blur(16px);
+    }
+
+    .map-footer-bar strong {
+      font-size: 11px;
+    }
+
+    .map-footer-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(22, 163, 74, 0.8);
+      font-size: 10px;
+      color: #bbf7d0;
+    }
+
+    .rider-list {
+      margin-top: 10px;
+      border-radius: 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      padding: 8px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .rider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(30, 64, 175, 0.2);
+    }
+
+    .rider-row:last-child {
+      border-bottom: none;
+    }
+
+    .rider-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rider-name {
+      font-size: 12px;
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .rider-detail {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .rider-status-pill {
+      font-size: 10px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #e5e7eb;
+    }
+
+    .rider-status-pill.picked {
+      border-color: rgba(34, 197, 94, 0.9);
+      background: rgba(22, 163, 74, 0.16);
+      color: #bbf7d0;
+    }
+
+    .rider-status-pill.missed {
+      border-color: rgba(248, 113, 113, 0.9);
+      background: rgba(248, 113, 113, 0.15);
+      color: #fecaca;
+    }
+
+    .rider-status-pill.ongoing {
+      border-color: rgba(59, 130, 246, 0.95);
+      background: rgba(37, 99, 235, 0.18);
+      color: #bfdbfe;
+    }
+
+    .tab-section-title {
+      font-size: 12px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 4px;
+    }
+
+    .section-card-body {
+      margin-top: 4px;
+    }
+
+    .summary-line {
+      font-size: 11px;
+      color: #e5e7eb;
+      margin-bottom: 4px;
+    }
+
+    .summary-highlight {
+      color: #bfdbfe;
+      font-weight: 500;
+    }
+
+    .summary-subtext {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .shift-list {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .shift-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shift-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shift-day-label {
+      font-weight: 500;
+    }
+
+    .shift-time {
+      color: #9ca3af;
+    }
+
+    .shift-hours {
+      font-size: 11px;
+      color: #bfdbfe;
+      white-space: nowrap;
+    }
+
+    .collapse-toggle-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .ghost-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      font-size: 11px;
+      padding: 6px 9px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .ghost-btn span.icon {
+      font-size: 13px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .activity-metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .metric-card {
+      flex: 1;
+      min-width: 120px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 6px 8px;
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .metric-note {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    .ride-list {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .ride-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(30, 64, 175, 0.25);
+    }
+
+    .ride-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ride-meta {
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .ride-value {
+      white-space: nowrap;
+      color: #bfdbfe;
+    }
+
+    .chat-card {
+      margin-top: 8px;
+      border-radius: 20px;
+      border: 1px solid rgba(59, 130, 246, 0.7);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.98));
+      padding: 10px 10px 8px;
+    }
+
+    .chat-bubble {
+      border-radius: 14px 14px 14px 4px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+      max-width: 100%;
+    }
+
+    .chat-time-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .time-chip {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      cursor: pointer;
+    }
+
+    .time-chip:hover {
+      background: rgba(37, 99, 235, 0.25);
+      border-color: rgba(37, 99, 235, 0.9);
+    }
+
+    .chat-input-row {
+      margin-top: 4px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      padding: 7px 10px;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .chat-input::placeholder {
+      color: #6b7280;
+    }
+
+    .chat-send-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 11px;
+      background: linear-gradient(135deg, var(--blue), #4f46e5);
+      color: #eff6ff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chat-send-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .eta-card {
+      margin-top: 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 8px 9px;
+      background: rgba(15, 23, 42, 0.98);
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    .eta-value {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #bfdbfe;
+    }
+
+    .callout-card {
+      border-radius: 18px;
+      border: 1px solid rgba(249, 115, 22, 0.8);
+      padding: 8px 9px;
+      background: radial-gradient(circle at top, rgba(249, 115, 22, 0.16), rgba(15, 23, 42, 0.98));
+      font-size: 11px;
+      color: #fed7aa;
+      margin-top: 4px;
+    }
+
+    .callout-title {
+      font-weight: 600;
+      font-size: 12px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .callout-extra {
+      font-size: 11px;
+      color: #fed7aa;
+    }
+
+    .callout-btn-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .callout-pill {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid rgba(249, 250, 251, 0.8);
+      padding: 6px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.98);
+      color: #fef9c3;
+    }
+
+    .callout-pill.accept {
+      border-color: rgba(22, 163, 74, 0.95);
+      background: rgba(22, 163, 74, 0.18);
+      color: #bbf7d0;
+    }
+
+    .callout-pill.decline {
+      border-color: rgba(248, 113, 113, 0.95);
+      background: rgba(248, 113, 113, 0.18);
+      color: #fecaca;
+    }
+
+    .badge-muted {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .account-placeholder {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: center;
+      padding: 20px 10px;
+      border-radius: 18px;
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 10px;
+      width: 100%;
+      max-width: 480px;
+      padding: 6px 10px;
+      z-index: 40;
+    }
+
+    .bottom-nav-inner {
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: flex;
+      justify-content: space-around;
+      padding: 4px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .nav-item {
+      flex: 1;
+      border-radius: 999px;
+      padding: 6px 8px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      color: #9ca3af;
+      border: none;
+      background: transparent;
+    }
+
+    .nav-item span.icon {
+      font-size: 14px;
+    }
+
+    .nav-item.active {
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.85), rgba(249, 115, 22, 0.95));
+      color: #f9fafb;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.6);
+    }
+
+    .nav-item-label {
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px) {
+      .app-shell {
+        border-radius: 0;
+      }
+    }
+
+/* === Rider account: pickup location map === */
+
+.pickup-map {
+  margin-top: 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  background: #020617;
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+}
+
+.pickup-pin {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid #020617;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 12px 22px rgba(15, 23, 42, 0.9);
+  color: #020617;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+}
+
+.pickup-pin:active {
+  cursor: grabbing;
+}
+
+.pickup-pin.pickup {
+  background: var(--blue-soft); /* blue = pickup */
+}
+
+.pickup-pin.current {
+  background: #fecaca;          /* red-ish = current location */
+  color: #7f1d1d;
+}
+
+.pickup-map-legend {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #e5e7eb;
+  backdrop-filter: blur(12px);
+}
+
+.pickup-map-footer {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  background: rgba(15, 23, 42, 0.94);
+  border-radius: 999px;
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #e5e7eb;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  backdrop-filter: blur(14px);
+}
+
+/* reuse existing legend dot, just add extra colors */
+.legend-dot.pickup {
+  background: #bfdbfe;
+}
+
+.legend-dot.current {
+  background: #fecaca;
+}
+
+/* === Other employee account: tracking mode highlight === */
+
+.pill-btn.active-pill {
+  background: linear-gradient(135deg, var(--blue), #4f46e5);
+  color: #eff6ff;
+  border-color: rgba(191, 219, 254, 0.9);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.7);
+}
+
+  </style>
+
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React & Babel from CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const todayDateLabel = new Date().toLocaleDateString("en-CA", {
+      weekday: "long",
+      month: "short",
+      day: "numeric",
+    });
+
+    const SHIFT_DATA = {
+      currentWeek: [
+        { id: 1, label: "Today · November 21", day: "Fri", time: "1:00 am – 9:00 am", durationHours: 8 },
+        { id: 2, label: "November 22", day: "Sat", time: "2:00 am – 8:00 am", durationHours: 6 },
+        { id: 3, label: "November 23", day: "Sun", time: "3:30 am – 9:30 am", durationHours: 6 },
+        { id: 4, label: "November 24", day: "Mon", time: "12:30 am – 8:30 am", durationHours: 8 },
+        { id: 5, label: "November 25", day: "Tue", time: "4:00 am – 12:00 pm", durationHours: 8 },
+      ],
+      futureWeeks: [
+        [
+          { id: 6, label: "November 28", day: "Fri", time: "1:30 am – 7:30 am", durationHours: 6 },
+          { id: 7, label: "November 29", day: "Sat", time: "2:00 am – 10:00 am", durationHours: 8 },
+        ],
+        [
+          { id: 8, label: "December 5", day: "Fri", time: "12:00 am – 8:00 am", durationHours: 8 },
+          { id: 9, label: "December 6", day: "Sat", time: "3:00 am – 11:00 am", durationHours: 8 },
+        ],
+        [
+          { id: 10, label: "December 13", day: "Sat", time: "2:30 am – 8:30 am", durationHours: 6 },
+        ],
+      ],
+      previous: [
+        { id: 11, label: "November 18", day: "Tue", time: "1:00 am – 9:00 am", durationHours: 8 },
+        { id: 12, label: "November 19", day: "Wed", time: "2:00 am – 10:00 am", durationHours: 8 },
+        { id: 13, label: "November 20", day: "Thu", time: "3:00 am – 9:00 am", durationHours: 6 },
+      ],
+    };
+
+    const INITIAL_DRIVER_RIDERS = [
+      {
+        id: 1,
+        name: "Jordan C.",
+        address: "Kingsway & Boundary, Burnaby",
+        pickupTime: "12:05 am",
+        status: "ongoing",
+      },
+      {
+        id: 2,
+        name: "Samir P.",
+        address: "Victoria Dr & E 41st, Vancouver",
+        pickupTime: "12:20 am",
+        status: "pending",
+      },
+      {
+        id: 3,
+        name: "Taylor L.",
+        address: "Knight St & E 33rd, Vancouver",
+        pickupTime: "12:35 am",
+        status: "pending",
+      },
+      {
+        id: 4,
+        name: "Minh N.",
+        address: "Main St & Marine Dr, Vancouver",
+        pickupTime: "12:45 am",
+        status: "pending",
+      },
+    ];
+
+    const DRIVER_RIDES_MONTH = [
+      { id: 1, date: "Nov 1", time: "12:10–12:55 am", riders: 3 },
+      { id: 2, date: "Nov 3", time: "12:05–12:50 am", riders: 4 },
+      { id: 3, date: "Nov 5", time: "12:15–1:00 am", riders: 5 },
+      { id: 4, date: "Nov 7", time: "12:05–12:47 am", riders: 4 },
+    ];
+
+    const RIDER_RIDES_MONTH = [
+      { id: 1, date: "Nov 2", time: "12:05–12:55 am", cost: 0 },
+      { id: 2, date: "Nov 4", time: "12:10–12:52 am", cost: 0 },
+      { id: 3, date: "Nov 6", time: "12:20–1:00 am", cost: 0 },
+    ];
+
+    const LATE_OPTION_MAP = {
+      "1:15 am": 15,
+      "1:30 am": 30,
+      "1:45 am": 45,
+      "2:00 am": 60,
+    };
+
+    function totalHoursWithAdjustments(adjustments = {}) {
+      const baseMinutes = SHIFT_DATA.currentWeek.reduce(
+        (sum, s) => sum + s.durationHours * 60,
+        0
+      );
+      const todayMinutes = SHIFT_DATA.currentWeek[0].durationHours * 60;
+
+      let adjustedMinutes = baseMinutes;
+      const minutesLate = adjustments.minutesLate || 0;
+      const extraMinutes = adjustments.extraMinutes || 0;
+
+      if (adjustments.isAbsentToday) {
+        adjustedMinutes -= todayMinutes;
+      } else if (minutesLate > 0) {
+        adjustedMinutes -= Math.min(minutesLate, todayMinutes);
+      }
+
+      adjustedMinutes += extraMinutes;
+      return (adjustedMinutes / 60).toFixed(1);
+    }
+
+    function LoginScreen({ onSelectRole }) {
+      return (
+        <div className="app-shell">
+          <div className="login-screen">
+            <div>
+              <div className="brand-header">
+                <div className="brand-logo-circle">C</div>
+                <div className="brand-name">Commovo</div>
+              </div>
+              <div className="login-hero">
+                <div className="login-kicker">Graveyard shift, handled</div>
+                <div className="login-title">
+                  Carpooling, attendance, and callouts in one tap.
+                </div>
+                <div className="login-subtitle">
+                  Try the employee app prototype. Every role sees a different view.
+                </div>
+
+                <div className="login-map-shell">
+                  <div className="login-map-inner">
+                    <div className="mini-map">
+                      <div className="mini-road main">
+                        <div className="mini-lane" />
+                      </div>
+                      <div className="mini-road cross" />
+                      <div className="mini-route" />
+                      <div className="mini-pin driver">D</div>
+                      <div className="mini-pin rider">R2</div>
+                      <div className="mini-pin work">W</div>
+                    </div>
+                    <div className="login-map-fab">
+                      <div className="login-map-fab-dot" />
+                      <span>4 riders • ETA 12:50 am</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="login-actions">
+                <button
+                  className="role-btn"
+                  onClick={() => onSelectRole("driver")}
+                >
+                  <span className="label">
+                    Drivers
+                    <small>Employee-driver, carpooling others</small>
+                  </span>
+                  <span className="role-chip">Log in as driver</span>
+                </button>
+
+                <button
+                  className="role-btn"
+                  onClick={() => onSelectRole("rider")}
+                >
+                  <span className="label">
+                    Riders
+                    <small>Carpooling employee-rider</small>
+                  </span>
+                  <span className="role-chip">Log in as rider</span>
+                </button>
+
+                <button
+                  className="role-btn"
+                  onClick={() => onSelectRole("other")}
+                >
+                  <span className="label">
+                    Other Employees
+                    <small>Non-carpooling, attendance + callouts</small>
+                  </span>
+                  <span className="role-chip">Log in as other employee</span>
+                </button>
+
+<button
+    className="role-btn"
+    onClick={() => window.location.href = "manager-prototype.html"}
+  >
+    <span className="label">
+      Manager
+      <small>Workforce monitoring</small>
+    </span>
+    <span className="role-chip">Log in as manager</span>
+  </button>
+
+              </div>
+  
+
+              <div className="login-footer">
+                No real credentials required — this is a clickable prototype. Use the
+                bottom tabs to switch between <span>Home</span> and{" "}
+                <span>Activity</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function MapCard({ mode, driverEtaLabel, ridersCount }) {
+      const isDriver = mode === "driver";
+      const isRider = mode === "rider";
+
+      return (
+        <div className="map-card">
+          <div className="map-shell">
+            <div className="map-grid" />
+            <div className="map-road-main">
+              <div className="map-lane-dashed" />
+            </div>
+            <div className="map-road-cross" />
+
+            {isDriver && <div className="map-route-main map-route-driver" />}
+            {isRider && <div className="map-route-main map-route-rider" />}
+
+            {isDriver && (
+              <>
+                <div className="map-pin driver">D</div>
+                <div className="map-pin r1">R1</div>
+                <div className="map-pin r2">R2</div>
+                <div className="map-pin r3">R3</div>
+                <div className="map-pin r4">R4</div>
+                <div className="map-pin work">W</div>
+              </>
+            )}
+
+            {isRider && (
+              <>
+                <div className="map-pin driver">D</div>
+                <div className="map-pin you">You</div>
+                <div className="map-pin pickup">P</div>
+                <div className="map-pin work">W</div>
+              </>
+            )}
+
+            <div className="map-legend">
+              <span className="legend-dot driver" /> Driver
+              {isDriver && (
+                <>
+                  <span className="legend-dot rider" /> Riders R1–R4
+                </>
+              )}
+              {isRider && (
+                <>
+                  <span className="legend-dot you" /> You
+                  <span className="legend-dot pickup" /> Pickup
+                </>
+              )}
+              <span className="legend-dot work" /> Worksite
+            </div>
+
+            <div className="map-footer-bar">
+              <div>
+                <strong>
+                  {isDriver ? "Driving route" : "Your commute"}
+                </strong>
+                <div>
+                  {isDriver
+                    ? `${ridersCount} riders • route connects all pickups`
+                    : "Live preview of your route and pickup point"}
+                </div>
+              </div>
+              <div className="map-footer-tag">ETA {driverEtaLabel}</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ShiftsWithCollapsible({ adjustments = {} }) {
+      const [showFuture, setShowFuture] = useState(false);
+      const [showPrevious, setShowPrevious] = useState(false);
+      const totalHours = totalHoursWithAdjustments(adjustments);
+
+      return (
+        <div className="card soft">
+          <div className="card-header-row">
+            <div>
+              <div className="card-title">Shifts</div>
+              <div className="card-subtitle">
+                You are scheduled to work{" "}
+                <span className="summary-highlight">{totalHours} hours</span>{" "}
+                this week.
+              </div>
+            </div>
+          </div>
+          <div className="section-card-body">
+            <div className="tab-section-title">This week</div>
+            <div className="shift-list">
+              {SHIFT_DATA.currentWeek.map((s, idx) => {
+                const isToday = idx === 0;
+                let timeLabel = s.time;
+                let hours = s.durationHours;
+
+                if (isToday && adjustments.calloutAccepted) {
+                  timeLabel = "12:00 am – 9:00 am";
+                  const extraHours =
+                    (adjustments.extraMinutes || 60) / 60;
+                  hours = s.durationHours + extraHours;
+                }
+
+                return (
+                  <div key={s.id} className="shift-row">
+                    <div className="shift-main">
+                      <span className="shift-day-label">
+                        {isToday ? "Today" : s.label}
+                      </span>
+                      <span className="shift-time">{timeLabel}</span>
+                    </div>
+                    <span className="shift-hours">
+                      {hours.toFixed(1)} h
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="collapse-toggle-row">
+              <button
+                className="ghost-btn"
+                onClick={() => setShowFuture((v) => !v)}
+              >
+                <span className="icon">{showFuture ? "▴" : "▾"}</span>
+                Future shifts
+              </button>
+              <button
+                className="ghost-btn"
+                onClick={() => setShowPrevious((v) => !v)}
+              >
+                <span className="icon">⟲</span>
+                Previous shifts
+              </button>
+            </div>
+
+            {showFuture && (
+              <div style={{ marginTop: 6 }}>
+                <div className="tab-section-title">Upcoming weeks</div>
+                <div className="shift-list">
+                  {SHIFT_DATA.futureWeeks.flat().map((s) => (
+                    <div key={s.id} className="shift-row">
+                      <div className="shift-main">
+                        <span className="shift-day-label">{s.label}</span>
+                        <span className="shift-time">{s.time}</span>
+                      </div>
+                      <span className="shift-hours">
+                        {s.durationHours.toFixed(1)} h
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {showPrevious && (
+              <div style={{ marginTop: 6 }}>
+                <div className="tab-section-title">Previous shifts</div>
+                <div className="shift-list">
+                  {SHIFT_DATA.previous.map((s) => (
+                    <div key={s.id} className="shift-row">
+                      <div className="shift-main">
+                        <span className="shift-day-label">{s.label}</span>
+                        <span className="shift-time">{s.time}</span>
+                      </div>
+                      <span className="shift-hours">
+                        {s.durationHours.toFixed(1)} h
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function DriverHome() {
+      const [coming, setComing] = useState(null);
+      const [driving, setDriving] = useState(null);
+
+      const [availability, setAvailability] = useState({
+        M: true,
+        T: true,
+        W: true,
+        Th: true,
+        F: true,
+        Sa: false,
+        Su: false,
+      });
+
+      const [riders, setRiders] = useState(INITIAL_DRIVER_RIDERS);
+
+      const driverName = "Alex";
+
+      const ongoingIndex = riders.findIndex((r) => r.status === "ongoing");
+      const pickedUpCount = riders.filter((r) => r.status === "picked").length;
+      const totalRiders = riders.length;
+
+      const drivingConfirmed = coming === "yes" && driving === "yes";
+      const hideDrivingStats = coming === "no" || driving === "no";
+
+      const daysConfig = [
+        { key: "M", label: "M" },
+        { key: "T", label: "T" },
+        { key: "W", label: "W" },
+        { key: "Th", label: "T" },
+        { key: "F", label: "F" },
+        { key: "Sa", label: "S" },
+        { key: "Su", label: "S" },
+      ];
+
+      function handleCompletePickup() {
+        setRiders((prev) => {
+          const idx = prev.findIndex((r) => r.status === "ongoing");
+          if (idx === -1) return prev;
+          const updated = prev.map((r) => ({ ...r }));
+          updated[idx].status = "picked";
+          if (idx + 1 < updated.length) {
+            if (updated[idx + 1].status !== "picked") {
+              updated[idx + 1].status = "ongoing";
+            }
+          }
+          return updated;
+        });
+      }
+
+      return (
+        <>
+          <div className="top-bar">
+            <div>
+              <div className="hello-text">Hello, {driverName}</div>
+              <div className="date-text">{todayDateLabel}</div>
+            </div>
+            <div className="role-pill">
+              <span className="role-dot" />
+              Driver
+            </div>
+          </div>
+
+          <div className="card soft">
+            <div className="card-header-row">
+              <div>
+                <div className="card-title">Day overview</div>
+                <div className="card-subtitle">
+                  Your work and driving schedule for tonight.
+                </div>
+              </div>
+              <div className="card-subtitle">1:00 am shift start</div>
+            </div>
+
+            <div className="day-grid">
+              <div className="stat-pill">
+                <div className="stat-label">Work shift today</div>
+                <div className="stat-value accent">1:00 am – 9:00 am</div>
+              </div>
+              {!hideDrivingStats && (
+                <>
+                  <div className="stat-pill">
+                    <div className="stat-label">Driving shift start</div>
+                    <div className="stat-value">12:05 am</div>
+                    <div className="summary-subtext">
+                      Leave by 12:05 am to arrive 10 min early.
+                    </div>
+                  </div>
+                  <div className="stat-pill">
+                    <div className="stat-label">Riders to pick up</div>
+                    <div className="stat-value">
+                      {totalRiders} riders
+                    </div>
+                  </div>
+                  <div className="stat-pill">
+                    <div className="stat-label">Travel time to worksite</div>
+                    <div className="stat-value">45 min (ETA 12:50 am)</div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="availability-row">
+              <span>Driving availability</span>
+              <div className="availability-days">
+                {daysConfig.map((d) => (
+                  <div
+                    key={d.key}
+                    className={
+                      "day-badge " +
+                      (availability[d.key] ? "on" : "off")
+                    }
+                    onClick={() =>
+                      setAvailability((prev) => ({
+                        ...prev,
+                        [d.key]: !prev[d.key],
+                      }))
+                    }
+                  >
+                    {d.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {coming === null && (
+              <div style={{ marginTop: 10 }}>
+                <div className="stat-label">Shift attendance</div>
+                <div className="inline-btn-row">
+                  <button
+                    className="pill-btn yes"
+                    onClick={() => setComing("yes")}
+                  >
+                    <span className="pill-btn-label">Yes, I&apos;m coming</span>
+                  </button>
+                  <button
+                    className="pill-btn no"
+                    onClick={() => setComing("no")}
+                  >
+                    <span className="pill-btn-label">No, I&apos;m not</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {coming === "yes" && driving === null && (
+              <div style={{ marginTop: 8 }}>
+                <div className="stat-label">Driving availability</div>
+                <div className="inline-btn-row">
+                  <button
+                    className="pill-btn yes"
+                    onClick={() => setDriving("yes")}
+                  >
+                    <span className="pill-btn-label">Yes, I can drive</span>
+                  </button>
+                  <button
+                    className="pill-btn no"
+                    onClick={() => setDriving("no")}
+                  >
+                    <span className="pill-btn-label">No, not driving</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {(coming !== null || driving !== null) && (
+              <div className="stat-chip-row">
+                <div
+                  className={
+                    "state-chip " +
+                    (coming === "yes" ? "green" : coming === "no" ? "red" : "")
+                  }
+                >
+                  <span
+                    className={
+                      "dot " +
+                      (coming === "yes"
+                        ? "green"
+                        : coming === "no"
+                        ? "red"
+                        : "")
+                    }
+                  />
+                  Shift attendance:{" "}
+                  {coming === "yes"
+                    ? "✔ Coming"
+                    : coming === "no"
+                    ? "✖ Not coming"
+                    : "Pending"}
+                </div>
+
+                <div
+                  className={
+                    "state-chip " +
+                    (coming === "no"
+                      ? ""
+                      : driving === "yes"
+                      ? "green"
+                      : driving === "no"
+                      ? "red"
+                      : "")
+                  }
+                >
+                  <span
+                    className={
+                      "dot " +
+                      (coming === "no"
+                        ? ""
+                        : driving === "yes"
+                        ? "green"
+                        : driving === "no"
+                        ? "red"
+                        : "")
+                    }
+                  />
+                  Driving shift:{" "}
+                  {coming === "no"
+                    ? "N/A"
+                    : driving === "yes"
+                    ? "✔ Confirmed"
+                    : driving === "no"
+                    ? "✖ Not driving"
+                    : "Pending"}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {drivingConfirmed && (
+            <>
+              <MapCard
+                mode="driver"
+                driverEtaLabel="12:50 am"
+                ridersCount={totalRiders}
+              />
+              <div className="rider-list">
+                <div className="card-header-row">
+                  <div className="card-title">Pickup sequence</div>
+                  <div className="card-subtitle">
+                    Picked up {pickedUpCount} / {totalRiders}
+                  </div>
+                </div>
+                {riders.map((r, idx) => {
+                  const isOngoing = r.status === "ongoing";
+                  const isPicked = r.status === "picked";
+                  const ongoingIdx = ongoingIndex;
+
+                  const showDetails =
+                    !isPicked &&
+                    (idx === ongoingIdx || idx === ongoingIdx + 1);
+
+                  let statusClass = "";
+                  let statusLabel = "Next up";
+
+                  if (isPicked) {
+                    statusClass = "picked";
+                    statusLabel = "Picked up";
+                  } else if (isOngoing) {
+                    statusClass = "ongoing";
+                    statusLabel = "Ongoing";
+                  }
+
+                  return (
+                    <React.Fragment key={r.id}>
+                      <div className="rider-row">
+                        <div className="rider-main">
+                          <span className="rider-name">
+                            #{idx + 1} {r.name}
+                          </span>
+                          {showDetails ? (
+                            <>
+                              <span className="rider-detail">{r.address}</span>
+                              <span className="rider-detail">
+                                ETA pick-up: {r.pickupTime}
+                              </span>
+                            </>
+                          ) : (
+                            !isPicked && (
+                              <span className="rider-detail">
+                                Details hidden (privacy-safe view)
+                              </span>
+                            )
+                          )}
+                        </div>
+                        <span
+                          className={
+                            "rider-status-pill " +
+                            (statusClass ? statusClass : "")
+                          }
+                        >
+                          <span
+                            className={
+                              "dot " +
+                              (isPicked
+                                ? "green"
+                                : isOngoing
+                                ? "orange"
+                                : "orange")
+                            }
+                          />
+                          {statusLabel}
+                        </span>
+                      </div>
+
+                      {isOngoing && (
+                        <div className="rider-row">
+                          <div className="rider-main">
+                            <span className="rider-detail">
+                              Pick-up complete?
+                            </span>
+                          </div>
+                          <div className="inline-btn-row" style={{ marginTop: 0 }}>
+                            <button
+                              className="pill-btn yes"
+                              onClick={handleCompletePickup}
+                            >
+                              <span className="pill-btn-label">Yes</span>
+                            </button>
+                            <button className="pill-btn no">
+                              <span className="pill-btn-label">No</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </>
+      );
+    }
+
+    function DriverActivity() {
+      const totalRides = DRIVER_RIDES_MONTH.length;
+      const totalRiders = DRIVER_RIDES_MONTH.reduce(
+        (sum, ride) => sum + ride.riders,
+        0
+      );
+      const earningsPerRider = 4;
+      const totalEarnings = totalRiders * earningsPerRider;
+      const avgRidersPerShift = (totalRiders / totalRides).toFixed(1);
+      const avgEarningPerShift = (totalEarnings / totalRides).toFixed(2);
+
+      return (
+        <>
+          <div className="top-bar">
+            <div>
+              <div className="hello-text">Hello, Alex</div>
+              <div className="date-text">{todayDateLabel}</div>
+            </div>
+            <div className="role-pill">
+              <span className="role-dot" />
+              Driver • Activity
+            </div>
+          </div>
+
+          <ShiftsWithCollapsible
+            adjustments={{
+              isAbsentToday: false,
+              minutesLate: 0,
+              extraMinutes: 0,
+              calloutAccepted: false,
+            }}
+          />
+
+          <div className="card soft">
+            <div className="card-header-row">
+              <div>
+                <div className="card-title">Driving activity</div>
+                <div className="card-subtitle">
+                  Completed rides and earnings this month.
+                </div>
+              </div>
+              <div className="card-subtitle">This month</div>
+            </div>
+            <div className="activity-metrics-row">
+              <div className="metric-card">
+                <div className="metric-label">Rides completed</div>
+                <div className="metric-value">{totalRides} rides</div>
+                <div className="metric-note">
+                  Avg {avgRidersPerShift} riders per driving shift.
+                </div>
+              </div>
+              <div className="metric-card">
+                <div className="metric-label">Earnings this month</div>
+                <div className="metric-value">${totalEarnings.toFixed(2)}</div>
+                <div className="metric-note">
+                  Avg ${avgEarningPerShift} / driving shift
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 8 }}>
+              <div className="tab-section-title">Rides this month</div>
+              <div className="ride-list">
+                {DRIVER_RIDES_MONTH.map((ride) => (
+                  <div key={ride.id} className="ride-row">
+                    <div className="ride-main">
+                      <span>{ride.date}</span>
+                      <span className="ride-meta">
+                        {ride.time} • {ride.riders} riders
+                      </span>
+                    </div>
+                    <span className="ride-value">
+                      ${(ride.riders * earningsPerRider).toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function RiderHome() {
+      const [coming, setComing] = useState(null);
+      const [carpooling, setCarpooling] = useState(null);
+      const riderName = "Jordan";
+
+      const totalRiders = INITIAL_DRIVER_RIDERS.length;
+      const hideRideStats = coming === "no" || carpooling === "no";
+
+      return (
+        <>
+          <div className="top-bar">
+            <div>
+              <div className="hello-text">Hello, {riderName}</div>
+              <div className="date-text">{todayDateLabel}</div>
+            </div>
+            <div className="role-pill">
+              <span className="role-dot" />
+              Rider
+            </div>
+          </div>
+
+          <div className="card soft">
+            <div className="card-header-row">
+              <div>
+                <div className="card-title">Day overview</div>
+                <div className="card-subtitle">
+                  Your ride and arrival time for tonight.
+                </div>
+              </div>
+              <div className="card-subtitle">1:00 am shift start</div>
+            </div>
+
+            <div className="day-grid">
+              <div className="stat-pill">
+                <div className="stat-label">Work shift today</div>
+                <div className="stat-value accent">1:00 am – 9:00 am</div>
+              </div>
+              {!hideRideStats && (
+                <>
+                  <div className="stat-pill">
+                    <div className="stat-label">Estimated pick-up time</div>
+                    <div className="stat-value">12:22 am</div>
+                    <div className="summary-subtext">
+                      We&apos;ll keep this updated in real-time.
+                    </div>
+                  </div>
+                  <div className="stat-pill">
+                    <div className="stat-label">Arrival at worksite</div>
+                    <div className="stat-value">12:50 am</div>
+                    <div className="summary-subtext">
+                      Arrives 10 minutes before shift start.
+                    </div>
+                  </div>
+                  <div className="stat-pill">
+                    <div className="stat-label">Riders in your carpool</div>
+                    <div className="stat-value">{totalRiders} riders</div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {coming === null && (
+              <div style={{ marginTop: 10 }}>
+                <div className="stat-label">Shift attendance</div>
+                <div className="inline-btn-row">
+                  <button
+                    className="pill-btn yes"
+                    onClick={() => setComing("yes")}
+                  >
+                    <span className="pill-btn-label">Yes, I&apos;m coming</span>
+                  </button>
+                  <button
+                    className="pill-btn no"
+                    onClick={() => setComing("no")}
+                  >
+                    <span className="pill-btn-label">No, I&apos;m not</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {coming === "yes" && carpooling === null && (
+              <div style={{ marginTop: 8 }}>
+                <div className="stat-label">Carpool</div>
+                <div className="inline-btn-row">
+                  <button
+                    className="pill-btn yes"
+                    onClick={() => setCarpooling("yes")}
+                  >
+                    <span className="pill-btn-label">
+                      Yes, I&apos;m carpooling
+                    </span>
+                  </button>
+                  <button
+                    className="pill-btn no"
+                    onClick={() => setCarpooling("no")}
+                  >
+                    <span className="pill-btn-label">No, not carpooling</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {(coming !== null || carpooling !== null) && (
+              <div className="stat-chip-row">
+                <div
+                  className={
+                    "state-chip " +
+                    (coming === "yes" ? "green" : coming === "no" ? "red" : "")
+                  }
+                >
+                  <span
+                    className={
+                      "dot " +
+                      (coming === "yes"
+                        ? "green"
+                        : coming === "no"
+                        ? "red"
+                        : "")
+                    }
+                  />
+                  Shift attendance:{" "}
+                  {coming === "yes"
+                    ? "✔ Coming"
+                    : coming === "no"
+                    ? "✖ Not coming"
+                    : "Pending"}
+                </div>
+                <div
+                  className={
+                    "state-chip " +
+                    (coming === "no"
+                      ? ""
+                      : carpooling === "yes"
+                      ? "green"
+                      : carpooling === "no"
+                      ? "red"
+                      : "")
+                  }
+                >
+                  <span
+                    className={
+                      "dot " +
+                      (coming === "no"
+                        ? ""
+                        : carpooling === "yes"
+                        ? "green"
+                        : carpooling === "no"
+                        ? "red"
+                        : "")
+                    }
+                  />
+                  Carpool:{" "}
+                  {coming === "no"
+                    ? "N/A"
+                    : carpooling === "yes"
+                    ? "✔ Confirmed"
+                    : carpooling === "no"
+                    ? "✖ Not carpooling"
+                    : "Pending"}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {coming === "yes" && carpooling === "yes" && (
+            <>
+              <MapCard
+                mode="rider"
+                driverEtaLabel="12:50 am"
+                ridersCount={totalRiders}
+              />
+              <div className="card">
+                <div className="card-header-row">
+                  <div className="card-title">Your driver</div>
+                </div>
+                <div className="stack">
+                  <div className="summary-line">
+                    Driver: <span className="summary-highlight">Alex M.</span>
+                  </div>
+                  <div className="summary-line">
+                    Vehicle:{" "}
+                    <span className="summary-highlight">
+                      Toyota Sienna • Plate ABC-123
+                    </span>
+                  </div>
+                  <div className="summary-subtext">
+                    Your live location, pickup point, and worksite are shown on
+                    the map.
+                  </div>
+                </div>
+              </div>
+
+              <div className="card soft">
+                <div className="card-header-row">
+                  <div>
+                    <div className="card-title">Route Status</div>
+                  </div>
+                </div>
+                <div className="section-card-body">
+                  <div className="summary-line">
+                    There are{" "}
+                    <span className="summary-highlight">
+                      no current route or timing disruptions
+                    </span>{" "}
+                    (weather, accidents, or detours).
+                  </div>
+                  <div className="summary-line">
+                    You are the{" "}
+                    <span className="summary-highlight">
+                      second rider to be picked up.
+                    </span>
+                  </div>
+                  <div className="summary-subtext">
+                    Sequence is based on where your driver starts from and the
+                    next closest riders to minimize travel time.
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </>
+      );
+    }
+
+    function RiderActivity() {
+      const totalRides = RIDER_RIDES_MONTH.length;
+      const totalCost = RIDER_RIDES_MONTH.reduce((sum, ride) => sum + ride.cost, 0);
+      const avgCost =
+        totalRides > 0 ? (totalCost / totalRides).toFixed(2) : "0.00";
+
+      return (
+        <>
+          <div className="top-bar">
+            <div>
+              <div className="hello-text">Hello, Jordan</div>
+              <div className="date-text">{todayDateLabel}</div>
+            </div>
+            <div className="role-pill">
+              <span className="role-dot" />
+              Rider • Activity
+            </div>
+          </div>
+
+          <ShiftsWithCollapsible
+            adjustments={{
+              isAbsentToday: false,
+              minutesLate: 0,
+              extraMinutes: 0,
+              calloutAccepted: false,
+            }}
+          />
+
+          <div className="card soft">
+            <div className="card-header-row">
+              <div>
+                <div className="card-title">Carpool activity</div>
+                <div className="card-subtitle">
+                  Completed carpool rides and costs this month.
+                </div>
+              </div>
+              <div className="card-subtitle">This month</div>
+            </div>
+
+            <div className="activity-metrics-row">
+              <div className="metric-card">
+                <div className="metric-label">Rides completed</div>
+                <div className="metric-value">{totalRides} rides</div>
+              </div>
+              <div className="metric-card">
+                <div className="metric-label">Total cost this month</div>
+                <div className="metric-value">
+                  ${totalCost.toFixed(2)}{" "}
+                  <span style={{ fontSize: 10, color: "#9ca3af" }}>
+                    (100% employer-covered)
+                  </span>
+                </div>
+                <div className="metric-note">
+                  Avg ${avgCost} per carpool ride to you.
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 8 }}>
+              <div className="tab-section-title">Rides this month</div>
+              <div className="ride-list">
+                {RIDER_RIDES_MONTH.map((ride) => (
+                  <div key={ride.id} className="ride-row">
+                    <div className="ride-main">
+                      <span>{ride.date}</span>
+                      <span className="ride-meta">{ride.time}</span>
+                    </div>
+                    <span className="ride-value">
+                      ${ride.cost.toFixed(2)}{" "}
+                      <span style={{ fontSize: 10, color: "#9ca3af" }}>
+                        (covered)
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function OtherEmployeeHome({
+      calloutAccepted,
+      setCalloutAccepted,
+      selectedEta,
+      setSelectedEta,
+    }) {
+      const [coming, setComing] = useState(null);
+      const [onTime, setOnTime] = useState(null);
+      const [etaInput, setEtaInput] = useState("");
+      const [hasActiveCallout, setHasActiveCallout] = useState(true);
+
+      const employeeName = "Taylor";
+      const showChat =
+        coming === "yes" && onTime === "no" && !selectedEta;
+
+      const etaOptions = ["1:15 am", "1:30 am", "1:45 am", "2:00 am"];
+
+      const workShiftLabel = calloutAccepted
+        ? "12:00 am – 9:00 am"
+        : "1:00 am – 9:00 am";
+
+      const headerShiftStartLabel = calloutAccepted
+        ? "12:00 am shift start"
+        : "1:00 am shift start";
+
+      function handleEtaSelect(val) {
+        if (!val) return;
+        setSelectedEta(val);
+      }
+
+      function handleCalloutResponse(answer) {
+        setHasActiveCallout(false);
+        setCalloutAccepted(answer === "yes");
+      }
+
+      return (
+        <>
+          <div className="top-bar">
+            <div>
+              <div className="hello-text">Hello, {employeeName}</div>
+              <div className="date-text">{todayDateLabel}</div>
+            </div>
+            <div className="role-pill">
+              <span className="role-dot" />
+              Other employee
+            </div>
+          </div>
+
+          <div className="card soft">
+            <div className="card-header-row">
+              <div>
+                <div className="card-title">Day overview</div>
+                <div className="card-subtitle">
+                  Attendance, lateness and callouts for tonight.
+                </div>
+              </div>
+              <div className="card-subtitle">{headerShiftStartLabel}</div>
+            </div>
+
+            <div className="day-grid">
+              <div className="stat-pill">
+                <div className="stat-label">Work shift today</div>
+                <div className="stat-value accent">{workShiftLabel}</div>
+              </div>
+            </div>
+
+            {coming === null && (
+              <div style={{ marginTop: 10 }}>
+                <div className="stat-label">Shift attendance</div>
+                <div className="inline-btn-row">
+                  <button
+                    className="pill-btn yes"
+                    onClick={() => setComing("yes")}
+                  >
+                    <span className="pill-btn-label">Yes, I&apos;m coming</span>
+                  </button>
+                  <button
+                    className="pill-btn no"
+                    onClick={() => setComing("no")}
+                  >
+                    <span className="pill-btn-label">No, I&apos;m not</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {coming === "yes" && onTime === null && (
+              <div style={{ marginTop: 8 }}>
+                <div className="stat-label">On-time arrival</div>
+                <div className="inline-btn-row">
+                  <button
+                    className="pill-btn yes"
+                    onClick={() => setOnTime("yes")}
+                  >
+                    <span className="pill-btn-label">
+                      Yes, I&apos;ll be on time
+                    </span>
+                  </button>
+                  <button
+                    className="pill-btn no"
+                    onClick={() => setOnTime("no")}
+                  >
+                    <span className="pill-btn-label">
+                      No, I&apos;ll be late
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {(coming !== null || onTime !== null || selectedEta || calloutAccepted) && (
+              <div className="stat-chip-row">
+                <div
+                  className={
+                    "state-chip " +
+                    (coming === "yes" ? "green" : coming === "no" ? "red" : "")
+                  }
+                >
+                  <span
+                    className={
+                      "dot " +
+                      (coming === "yes"
+                        ? "green"
+                        : coming === "no"
+                        ? "red"
+                        : "")
+                    }
+                  />
+                  Shift attendance:{" "}
+                  {coming === "yes"
+                    ? "✔ Coming"
+                    : coming === "no"
+                    ? "✖ Not coming"
+                    : "Pending"}
+                </div>
+                {onTime && (
+                  <div
+                    className={
+                      "state-chip " +
+                      (onTime === "yes"
+                        ? "green"
+                        : onTime === "no"
+                        ? "orange"
+                        : "")
+                    }
+                  >
+                    <span
+                      className={
+                        "dot " +
+                        (onTime === "yes"
+                          ? "green"
+                          : onTime === "no"
+                          ? "orange"
+                          : "")
+                      }
+                    />
+                    On-time arrival:{" "}
+                    {onTime === "yes" ? "✔ On time" : "⚠ Will be late"}
+                  </div>
+                )}
+                {selectedEta && (
+                  <div className="state-chip green">
+                    <span className="dot green" />
+                    Worksite ETA: {selectedEta}
+                  </div>
+                )}
+                {calloutAccepted && (
+                  <div className="state-chip green">
+                    <span className="dot green" />
+                    Callout accepted: ✔
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {showChat && (
+            <div className="chat-card">
+              <div className="chat-bubble">
+                We have informed your manager that you cannot make it to your shift
+                on time.
+              </div>
+              <div className="chat-bubble">
+                What is your estimated time of arrival to work?
+              </div>
+
+              <div className="chat-time-suggestions">
+                {etaOptions.map((t) => (
+                  <button
+                    key={t}
+                    className="time-chip"
+                    onClick={() => handleEtaSelect(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+
+              <div className="chat-input-row">
+                <input
+                  className="chat-input"
+                  placeholder="Type ETA (e.g., 1:45 am)"
+                  value={etaInput}
+                  onChange={(e) => setEtaInput(e.target.value)}
+                />
+                <button
+                  className="chat-send-btn"
+                  disabled={!etaInput.trim()}
+                  onClick={() => handleEtaSelect(etaInput.trim())}
+                >
+                  Send
+                </button>
+              </div>
+            </div>
+          )}
+
+          {selectedEta && (
+            <div className="eta-card">
+              <div>
+                We have notified your manager that your estimated time of arrival
+                is:
+              </div>
+              <div className="eta-value">{selectedEta}</div>
+            </div>
+          )}
+
+          <div className="card soft">
+            <div className="card-header-row">
+              <div>
+                <div className="card-title">Active callouts</div>
+                <div className="card-subtitle">
+                  Early-start opportunities available to you.
+                </div>
+              </div>
+            </div>
+
+            {coming === "yes" && onTime === "yes" ? (
+              hasActiveCallout ? (
+                <div className="callout-card">
+                  <div className="callout-title">
+                    <span>⚡ Callout request</span>
+                    <span className="pill-badge">Tonight</span>
+                  </div>
+                  <div className="callout-extra">
+                    There is an active callout request available to you. Can you come
+                    to work early at <strong>12:00 am</strong>?
+                  </div>
+                  <div className="callout-btn-row">
+                    <button
+                      className="callout-pill accept"
+                      onClick={() => handleCalloutResponse("yes")}
+                    >
+                      ✔ Yes, I can come early
+                    </button>
+                    <button
+                      className="callout-pill decline"
+                      onClick={() => handleCalloutResponse("no")}
+                    >
+                      ✖ No, I can&apos;t
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="badge-muted">
+                  There are currently no callout requests available to you at this
+                  time.
+                </div>
+              )
+            ) : (
+              <div className="badge-muted">
+                Callout requests will appear here once you confirm you&apos;re
+                coming and on time.
+              </div>
+            )}
+          </div>
+        </>
+      );
+    }
+
+    function OtherEmployeeActivity({ calloutAccepted, selectedEta }) {
+      const minutesLate =
+        selectedEta && LATE_OPTION_MAP[selectedEta]
+          ? LATE_OPTION_MAP[selectedEta]
+          : 0;
+      const extraCalloutMinutes = calloutAccepted ? 60 : 0;
+
+      const totalCallouts = calloutAccepted ? 1 : 0;
+      const extraHours = (extraCalloutMinutes / 60).toFixed(1);
+
+      return (
+        <>
+          <div className="top-bar">
+            <div>
+              <div className="hello-text">Hello, Taylor</div>
+              <div className="date-text">{todayDateLabel}</div>
+            </div>
+            <div className="role-pill">
+              <span className="role-dot" />
+              Other employee • Activity
+            </div>
+          </div>
+
+          <ShiftsWithCollapsible
+            adjustments={{
+              isAbsentToday: false,
+              minutesLate,
+              extraMinutes: extraCalloutMinutes,
+              calloutAccepted,
+            }}
+          />
+
+          <div className="card soft">
+            <div className="card-header-row">
+              <div>
+                <div className="card-title">Callout activity</div>
+                <div className="card-subtitle">
+                  Accepted callouts and additional hours this month.
+                </div>
+              </div>
+              <div className="card-subtitle">This month</div>
+            </div>
+
+            <div className="activity-metrics-row">
+              <div className="metric-card">
+                <div className="metric-label">Callouts accepted</div>
+                <div className="metric-value">
+                  {totalCallouts} callout
+                </div>
+                <div className="metric-note">
+                  Weekly total already reflects any callout and lateness.
+                </div>
+              </div>
+              <div className="metric-card">
+                <div className="metric-label">Extra hours this month</div>
+                <div className="metric-value">
+                  {extraHours} h
+                </div>
+                <div className="metric-note">
+                  Callout time added on top of your base shift.
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 8 }}>
+              <div className="tab-section-title">Callouts this month</div>
+              {calloutAccepted ? (
+                <div className="ride-list">
+                  <div className="ride-row">
+                    <div className="ride-main">
+                      <span>Tonight (callout)</span>
+                      <span className="ride-meta">
+                        Original shift 1:00–9:00 am • callout start 12:00 am
+                      </span>
+                    </div>
+                    <span className="ride-value">+{extraHours} h</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="badge-muted">
+                  You have not accepted any callouts this month yet.
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      );
+    }
+
+function RiderAccountPickupSettings() {
+  const [currentPos] = useState({ x: 50, y: 60 }); // "current location"
+  const [pickupPos, setPickupPos] = useState(currentPos); // starts at current
+  const [isDragging, setIsDragging] = useState(false);
+
+  function updateFromClient(e, clientX, clientY) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const rawX = ((clientX - rect.left) / rect.width) * 100;
+    const rawY = ((clientY - rect.top) / rect.height) * 100;
+
+    // keep pin within the map edges a bit
+    const safeX = Math.min(95, Math.max(5, rawX));
+    const safeY = Math.min(90, Math.max(10, rawY));
+
+    setPickupPos({ x: safeX, y: safeY });
+  }
+
+  function handleMouseMove(e) {
+    if (!isDragging) return;
+    updateFromClient(e, e.clientX, e.clientY);
+  }
+
+  function handleTouchMove(e) {
+    if (!isDragging || !e.touches || !e.touches[0]) return;
+    const touch = e.touches[0];
+    updateFromClient(e, touch.clientX, touch.clientY);
+  }
+
+  function stopDragging() {
+    setIsDragging(false);
+  }
+
+  return (
+    <div className="card soft">
+      <div className="card-header-row">
+        <div>
+          <div className="card-title">Pickup location</div>
+          <div className="card-subtitle">
+            Drag the blue pin to where you want to be picked up.
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="pickup-map"
+        onMouseMove={handleMouseMove}
+        onMouseUp={stopDragging}
+        onMouseLeave={stopDragging}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={stopDragging}
+        onTouchCancel={stopDragging}
+      >
+        {/* reuse existing grid background */}
+        <div className="map-grid" />
+
+        {/* Blue = pickup (draggable) */}
+        <div
+          className="pickup-pin pickup"
+          style={{
+            left: pickupPos.x + "%",
+            top: pickupPos.y + "%",
+          }}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDragging(true);
+          }}
+          onTouchStart={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDragging(true);
+          }}
+        >
+          P
+        </div>
+
+        {/* Red = current location (fixed) */}
+        <div
+          className="pickup-pin current"
+          style={{
+            left: currentPos.x + "%",
+            top: currentPos.y + "%",
+          }}
+        >
+          ●
+        </div>
+
+        <div className="pickup-map-legend">
+          <span className="legend-dot pickup" /> Pickup
+          <span className="legend-dot current" /> Current location
+        </div>
+
+        <div className="pickup-map-footer">
+          <div>
+            <strong>Pickup point set</strong>
+            <div>
+              Starts at your current location. Move the pin to your
+              preferred pickup spot.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="summary-subtext" style={{ marginTop: 8 }}>
+        Managers see your pickup point, not your exact home address.
+      </div>
+    </div>
+  );
+}
+
+function OtherEmployeeAccountTrackingSettings() {
+  const [mode, setMode] = useState("automatic");
+  const shiftStartLabel = "1:00 am";
+
+  return (
+    <div className="card soft">
+      <div className="card-header-row">
+        <div>
+          <div className="card-title">Location sharing</div>
+          <div className="card-subtitle">
+            Choose how Commovo can share your location with your manager.
+          </div>
+        </div>
+      </div>
+
+      <div className="inline-btn-row" style={{ marginTop: 8 }}>
+        <button
+          className={
+            "pill-btn yes" + (mode === "automatic" ? " active-pill" : "")
+          }
+          onClick={() => setMode("automatic")}
+        >
+          Automatic tracking
+        </button>
+        <button
+          className={
+            "pill-btn" + (mode === "confirmation" ? " active-pill" : "")
+          }
+          onClick={() => setMode("confirmation")}
+        >
+          Confirmation-based
+        </button>
+      </div>
+
+      {mode === "automatic" && (
+        <div className="eta-card">
+          <div>
+            If you choose <strong>Automatic tracking</strong>, your live
+            location can be visible to your manager approximately{" "}
+            <strong>2–3 hours before your shift start</strong> so they can
+            confirm you are on your way.
+          </div>
+          <div className="summary-subtext" style={{ marginTop: 6 }}>
+            Example: for a {shiftStartLabel} shift, tracking can begin
+            around <strong>11:00–11:30 pm</strong>.
+          </div>
+        </div>
+      )}
+
+      {mode === "confirmation" && (
+        <div className="eta-card">
+          <div>
+            If you choose <strong>Confirmation-based tracking</strong>, your
+            live location is only shared <strong>after</strong> you:
+          </div>
+          <ul
+            className="summary-subtext"
+            style={{ marginTop: 6, paddingLeft: "18px" }}
+          >
+            <li>Tap “Yes, I&apos;m coming” for shift attendance on Home</li>
+            <li>
+              Answer the on-time arrival question and provide your arrival
+              time / ETA.
+            </li>
+          </ul>
+          <div className="summary-subtext" style={{ marginTop: 6 }}>
+            Until then, your manager only sees your answers (not live
+            tracking).
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+    function AccountPlaceholder() {
+      return (
+        <div className="account-placeholder">
+          Account settings and profile will live here in a future version of the
+          app. For this prototype, only <strong>Home</strong> and{" "}
+          <strong>Activity</strong> are interactive.
+        </div>
+      );
+    }
+
+    function BottomNav({ selectedTab, onChange }) {
+      return (
+        <div className="bottom-nav">
+          <div className="bottom-nav-inner">
+            <button
+              className={
+                "nav-item " + (selectedTab === "home" ? "active" : "")
+              }
+              onClick={() => onChange("home")}
+            >
+              <span className="icon">⌂</span>
+              <span className="nav-item-label">Home</span>
+            </button>
+            <button
+              className={
+                "nav-item " + (selectedTab === "activity" ? "active" : "")
+              }
+              onClick={() => onChange("activity")}
+            >
+              <span className="icon">📊</span>
+              <span className="nav-item-label">Activity</span>
+            </button>
+            <button
+              className={
+                "nav-item " + (selectedTab === "account" ? "active" : "")
+              }
+              onClick={() => onChange("account")}
+            >
+              <span className="icon">⚙</span>
+              <span className="nav-item-label">Account</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+function App() {
+  const [role, setRole] = useState(null);
+  const [tab, setTab] = useState("home");
+
+  const [otherCalloutAccepted, setOtherCalloutAccepted] = useState(false);
+  const [otherEta, setOtherEta] = useState("");
+
+  const showLogin = !role;
+
+  let content = null;
+
+  if (!showLogin) {
+    if (role === "driver") {
+      content = (
+        <>
+          <div style={{ display: tab === "home" ? "block" : "none" }}>
+            <DriverHome />
+          </div>
+          <div style={{ display: tab === "activity" ? "block" : "none" }}>
+            <DriverActivity />
+          </div>
+          <div style={{ display: tab === "account" ? "block" : "none" }}>
+            <AccountPlaceholder />
+          </div>
+        </>
+      );
+    } else if (role === "rider") {
+      content = (
+        <>
+          <div style={{ display: tab === "home" ? "block" : "none" }}>
+            <RiderHome />
+          </div>
+          <div style={{ display: tab === "activity" ? "block" : "none" }}>
+            <RiderActivity />
+          </div>
+          <div style={{ display: tab === "account" ? "block" : "none" }}>
+            {/* NEW rider account view */}
+            <RiderAccountPickupSettings />
+          </div>
+        </>
+      );
+    } else if (role === "other") {
+      content = (
+        <>
+          <div style={{ display: tab === "home" ? "block" : "none" }}>
+            <OtherEmployeeHome
+              calloutAccepted={otherCalloutAccepted}
+              setCalloutAccepted={setOtherCalloutAccepted}
+              selectedEta={otherEta}
+              setSelectedEta={setOtherEta}
+            />
+          </div>
+          <div style={{ display: tab === "activity" ? "block" : "none" }}>
+            <OtherEmployeeActivity
+              calloutAccepted={otherCalloutAccepted}
+              selectedEta={otherEta}
+            />
+          </div>
+          <div style={{ display: tab === "account" ? "block" : "none" }}>
+            {/* NEW other-employee account view */}
+            <OtherEmployeeAccountTrackingSettings />
+          </div>
+        </>
+      );
+    }
+  }
+
+  if (showLogin) {
+    return <LoginScreen onSelectRole={setRole} />;
+  }
+
+  return (
+    <div className="app-shell">
+      <div className="app-inner">{content}</div>
+      <BottomNav selectedTab={tab} onChange={setTab} />
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>

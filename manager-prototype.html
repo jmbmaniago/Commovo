@@ -1,0 +1,3325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Commovo • Factory Overnight Monitoring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --orange: #f97316;
+      --orange-soft: #ffedd5;
+      --bg: #0b1020;
+      --card-bg: #ffffff;
+      --muted: #6b7280;
+      --border-soft: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --shadow-soft: 0 16px 40px rgba(15, 23, 42, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #020617 55%, #020617 100%);
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, var(--orange), var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #020617;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.8);
+    }
+
+    .brand-name {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .meta-line {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .meta-line strong {
+      color: #e5e7eb;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.98);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .view-tab-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 13px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      cursor: pointer;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    .view-tab-btn span.icon {
+      font-size: 14px;
+    }
+
+    .view-tab-btn.active {
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.95), rgba(249, 115, 22, 0.95));
+      color: #f9fafb;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.6);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.1fr);
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .layout-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 12px 14px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.45);
+    }
+
+    .card.soft {
+      border-radius: var(--radius-xl);
+      background: radial-gradient(circle at top left, #eef2ff, #ffffff);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .metric-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-card {
+      border-radius: 14px;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      background: #ffffff;
+      padding: 7px 9px;
+      font-size: 11px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      margin-top: 3px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .metric-note {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .coverage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid;
+    }
+
+    .coverage-pill.critical {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .coverage-pill.watch {
+      background: #fffbeb;
+      border-color: #fed7aa;
+      color: #92400e;
+    }
+
+    .coverage-pill.fair {
+      background: #ecfeff;
+      border-color: #bae6fd;
+      color: #0369a1;
+    }
+
+    .coverage-pill.excellent {
+      background: #ecfdf3;
+      border-color: #bbf7d0;
+      color: #15803d;
+    }
+
+    .coverage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .shift-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .toggle-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #374151;
+    }
+
+    .shift-block-list {
+      border-radius: 12px;
+      border: 1px solid rgba(209, 213, 219, 0.8);
+      background: #f9fafb;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+    }
+
+    .shift-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(209, 213, 219, 0.7);
+    }
+
+    .shift-row:last-child {
+      border-bottom: none;
+    }
+
+    .shift-main {
+      flex: 1;
+    }
+
+    .shift-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .shift-bullets {
+      margin: 2px 0 0;
+      padding-left: 16px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .view-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      padding: 4px 9px;
+      font-size: 11px;
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: fit-content;
+      white-space: nowrap;
+    }
+
+    .view-btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+      color: #f9fafb;
+      border-color: rgba(37, 99, 235, 0.9);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.45);
+    }
+
+    .muted-text {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Monitoring maps */
+
+    .network-card {
+      margin-top: 10px;
+      border-radius: 18px;
+      padding: 10px;
+      background: radial-gradient(circle at top left, #dbeafe, #ffffff);
+      border: 1px solid rgba(148, 163, 184, 0.9);
+    }
+
+    .network-shell {
+      border-radius: 14px;
+      height: 190px;
+      background: #020617;
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* multiple roads to look more realistic */
+    .road-horizontal {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 22px;
+      background: #020617;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .road-horizontal.main {
+      top: 60%;
+    }
+
+    .road-horizontal.secondary {
+      top: 32%;
+      opacity: 0.9;
+    }
+
+    .road-vertical {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: 22px;
+      background: #020617;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .road-vertical.left {
+      left: 28%;
+    }
+
+    .road-vertical.center {
+      left: 52%;
+    }
+
+    .road-vertical.right {
+      left: 78%;
+    }
+
+    .lane-dashed {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      background-image: repeating-linear-gradient(to right, transparent 0 16px, #e5e7eb 16px 22px);
+      opacity: 0.7;
+    }
+
+    .lane-dashed-vertical {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-image: repeating-linear-gradient(to bottom, transparent 0 16px, #e5e7eb 16px 22px);
+      opacity: 0.7;
+    }
+
+    .network-route-main {
+      position: absolute;
+      height: 4px;
+      background-image: linear-gradient(to right, #60a5fa, #f97316);
+      border-radius: 999px;
+      top: 60%;
+      left: 12%;
+      right: 10%;
+      transform: translateY(-50%);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.8);
+    }
+
+    .network-route-branch {
+      position: absolute;
+      width: 4px;
+      background-image: linear-gradient(to bottom, #60a5fa, #f97316);
+      border-radius: 999px;
+      left: 36%;
+      top: 35%;
+      bottom: 59%;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.8);
+    }
+
+    .network-pin {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #020617;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.9);
+    }
+
+    .network-pin.driver {
+      background: #bfdbfe;
+      left: 14%;
+      top: 60%;
+    }
+
+    .network-pin.rider1 {
+      background: #fef9c3;
+      left: 32%;
+      top: 60%;
+    }
+
+    .network-pin.rider2 {
+      background: #fee2e2;
+      left: 52%;
+      top: 60%;
+    }
+
+    .network-pin.rider3 {
+      background: #e0e7ff;
+      left: 74%;
+      top: 60%;
+    }
+
+    .network-pin.work {
+      background: var(--orange-soft);
+      left: 90%;
+      top: 60%;
+    }
+
+    .network-legend {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .legend-dot.driver {
+      background: #bfdbfe;
+    }
+
+    .legend-dot.rider {
+      background: #fecaca;
+    }
+
+    .legend-dot.work {
+      background: #fed7aa;
+    }
+
+    .network-footer {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #e5e7eb;
+      backdrop-filter: blur(16px);
+    }
+
+    .network-footer strong {
+      font-size: 11px;
+    }
+
+    .network-footer-tag {
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      background: rgba(22, 163, 74, 0.2);
+      border: 1px solid rgba(22, 163, 74, 0.9);
+      color: #bbf7d0;
+    }
+
+    /* Other employees map */
+
+    .other-network-shell {
+      border-radius: 14px;
+      height: 170px;
+      background: #020617;
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .grid-road {
+      position: absolute;
+      background: #020617;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .grid-road.h {
+      width: 100%;
+      height: 16px;
+    }
+
+    .grid-road.v {
+      width: 16px;
+      height: 100%;
+    }
+
+    .grid-road.h1 { top: 25%; }
+    .grid-road.h2 { top: 55%; }
+    .grid-road.h3 { top: 80%; }
+
+    .grid-road.v1 { left: 15%; }
+    .grid-road.v2 { left: 45%; }
+    .grid-road.v3 { left: 75%; }
+
+    .other-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.95);
+    }
+
+    .other-dot.enroute {
+      background: #f97316;
+    }
+
+    .other-dot.arrived {
+      background: #22c55e;
+    }
+
+    .other-map-legend {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+    }
+
+    .other-map-footer {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #e5e7eb;
+      backdrop-filter: blur(16px);
+    }
+
+    .table-card {
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 8px 10px;
+      font-size: 11px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 4px 6px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background: #f3f4f6;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-pill {
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-pill.green {
+      background: #ecfdf3;
+      color: #15803d;
+    }
+
+    .status-pill.red {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .status-pill.amber {
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .status-pill.blue {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .badge {
+      font-size: 10px;
+      border-radius: 999px;
+      padding: 2px 6px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: #eff6ff;
+      color: #1d4ed8;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge.orange {
+      background: #fffbeb;
+      border-color: #fed7aa;
+      color: #92400e;
+    }
+
+    .callout-summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .callout-summary-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .callout-block-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(209, 213, 219, 0.8);
+    }
+
+    .callout-block-row:last-child {
+      border-bottom: none;
+    }
+
+    .callout-kpi {
+      font-size: 12px;
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .callout-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .cost-summary {
+      margin-top: 6px;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .cost-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .cost-label {
+      color: var(--muted);
+    }
+
+    .cost-value {
+      font-weight: 600;
+    }
+
+    hr.soft {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 6px 0;
+    }
+
+    .mini-metric-row {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mini-metric {
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      padding: 6px 7px;
+      font-size: 11px;
+    }
+
+    .mini-metric span.value {
+      display: block;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .radio-pill {
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      border: 1px solid #cbd5f5;
+      background: #ffffff;
+      cursor: pointer;
+      margin-right: 6px;
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .radio-pill.active {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 500;
+    }
+
+    .slider-row {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .input-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .number-input {
+      width: 90px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid #cbd5f5;
+      font-size: 12px;
+    }
+
+    .slider {
+      flex: 1;
+    }
+
+    .small-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .employee-row {
+      cursor: pointer;
+    }
+
+    .availability-row {
+      background: #f9fafb;
+    }
+
+    .availability-cell {
+      padding: 6px 8px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .availability-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .availability-pill {
+      border-radius: 999px;
+      padding: 2px 6px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React + Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    const TODAY_LABEL = "Monday • Sample overnight";
+    const CURRENT_TIME_LABEL = "Current time: 12:00 am";
+
+    function formatCurrency(n) {
+      return n.toLocaleString("en-CA", {
+        style: "currency",
+        currency: "CAD",
+        maximumFractionDigits: 0,
+      });
+    }
+
+    function formatCurrencyPrecise(n) {
+      return n.toLocaleString("en-CA", {
+        style: "currency",
+        currency: "CAD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function coverageLevel(coverageRate) {
+      if (coverageRate >= 0.98) return { label: "Excellent", tone: "excellent" };
+      if (coverageRate >= 0.94) return { label: "Fair", tone: "fair" };
+      if (coverageRate >= 0.9) return { label: "Watch", tone: "watch" };
+      return { label: "Critical", tone: "critical" };
+    }
+
+    const SHIFT_BLOCK_DEFS = [
+      {
+        id: "b1",
+        label: "12:00 am – 6:00 am",
+        group: "overnight",
+        carpoolToWork: true,
+        carpoolToHome: false,
+      },
+      {
+        id: "b2",
+        label: "1:00 am – 9:00 am",
+        group: "overnight",
+        carpoolToWork: true,
+        carpoolToHome: false,
+      },
+      {
+        id: "b3",
+        label: "2:00 am – 10:00 am",
+        group: "overnight",
+        carpoolToWork: true,
+        carpoolToHome: false,
+      },
+      {
+        id: "b4",
+        label: "3:00 am – 10:00 am",
+        group: "overnight",
+        carpoolToWork: true,
+        carpoolToHome: false,
+      },
+      {
+        id: "b5",
+        label: "4:00 am – 12:00 pm",
+        group: "overnight",
+        carpoolToWork: true,
+        carpoolToHome: false,
+      },
+      {
+        id: "b6",
+        label: "12:00 pm – 8:00 pm",
+        group: "other",
+        carpoolToWork: false,
+        carpoolToHome: false,
+      },
+      {
+        id: "b7",
+        label: "3:00 pm – 11:00 pm",
+        group: "other",
+        carpoolToWork: false,
+        carpoolToHome: false,
+      },
+      {
+        id: "b8",
+        label: "5:00 pm – 1:00 am",
+        group: "other",
+        carpoolToWork: false,
+        carpoolToHome: true,
+      },
+      {
+        id: "b9",
+        label: "7:00 pm – 3:00 am",
+        group: "other",
+        carpoolToWork: false,
+        carpoolToHome: true,
+      },
+      {
+        id: "b10",
+        label: "8:00 pm – 4:00 am",
+        group: "other",
+        carpoolToWork: false,
+        carpoolToHome: true,
+      },
+    ];
+
+    const SHIFT_GROUPS = [
+      { id: "overnight", label: "Overnight blocks (12:00 am – 12:00 pm)" },
+      { id: "other", label: "Other blocks (12:00 pm – 4:00 am)" },
+    ];
+
+    // total 186 employees across blocks
+    const BLOCK_EMP_COUNTS = [20, 22, 19, 18, 17, 20, 18, 17, 17, 18];
+
+    const FACTORY_ROLES = [
+      "Machine Operator",
+      "Assembly Technician",
+      "Packaging Associate",
+      "Quality Control Technician",
+      "Maintenance Technician",
+      "Production Line Worker",
+      "Forklift Operator",
+      "Warehouse Associate",
+      "Shift Supervisor",
+      "Material Handler",
+      "Inventory Coordinator",
+      "Production Planner",
+    ];
+
+    const COVERAGE_TARGET = 0.96;
+
+    // pricing assumptions (counts can overlap by role in reality, but total employees = 186)
+    const MANAGERS = 6;
+    const DRIVERS = 30;
+    const RIDERS = 100;
+    const OTHERS = 50;
+
+    const MANAGER_FEE = 10;
+    const DRIVER_RIDER_FEE = 5;
+    const OTHER_EMP_FEE = 2;
+
+    function generateMonitoringData() {
+      const blocks = [];
+      const allEmployees = [];
+      let globalCounter = 1;
+      let totalRiderTripsTonight = 0;
+
+      SHIFT_BLOCK_DEFS.forEach((def, idx) => {
+        const count = BLOCK_EMP_COUNTS[idx];
+        const employees = [];
+        const blockId = def.id;
+
+        for (let i = 0; i < count; i++) {
+          const num = globalCounter;
+          const emp = {
+            id: "E" + num,
+            name: "Worker " + String(num).padStart(3, "0"),
+            position: FACTORY_ROLES[num % FACTORY_ROLES.length],
+            shiftBlockId: blockId,
+            shiftLabel: def.label,
+            employmentType: num % 4 === 0 ? "Part-time" : "Full-time",
+            maxHours: num % 4 === 0 ? 24 : 40,
+            scheduleStatus: num % 5 === 0 ? "Pending confirmation" : "Confirmed",
+            attendanceStatus: null,
+            lateMinutes: 0,
+            isCarpoolMember: false,
+            isDriver: false,
+            clusterId: null,
+            availability: {},
+          };
+
+          // attendance / lateness pattern
+          if (num % 11 === 0) {
+            emp.attendanceStatus = "absent";
+            emp.lateMinutes = 0;
+          } else {
+            emp.attendanceStatus = "present";
+            if (num % 4 === 0) {
+              emp.lateMinutes = 12 + (num % 3) * 3; // 12,15,18
+            } else if (num % 7 === 0) {
+              emp.lateMinutes = 6;
+            } else {
+              emp.lateMinutes = 0;
+            }
+          }
+
+          // simple default availability: Mon–Fri this shift, weekend Off
+          const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+          days.forEach((d, di) => {
+            if (di < 5) {
+              emp.availability[d] = def.label;
+            } else {
+              emp.availability[d] = "Off";
+            }
+          });
+
+          employees.push(emp);
+          allEmployees.push(emp);
+          globalCounter++;
+        }
+
+        const supportsCarpool = def.carpoolToWork || def.carpoolToHome;
+        const clusters = [];
+        const carpoolEmployees = [];
+        const otherEmployees = [];
+
+        if (supportsCarpool) {
+          const targetCarpoolCount = Math.round(employees.length * 0.6);
+          const carpoolCandidates = employees.slice(0, targetCarpoolCount);
+          const nonCandidates = employees.slice(targetCarpoolCount);
+
+          let idxStart = 0;
+          let remaining = carpoolCandidates.length;
+          let clusterIndex = 0;
+
+          while (remaining >= 5) {
+            let riders;
+            if (remaining <= 8) {
+              riders = remaining - 1; // final cluster uses everyone
+            } else {
+              const pattern = [4, 5, 6]; // riders
+              riders = pattern[clusterIndex % pattern.length];
+            }
+            const size = riders + 1; // + driver
+            const clusterEmployees = carpoolCandidates.slice(idxStart, idxStart + size);
+            if (clusterEmployees.length < size) break;
+
+            const clusterId = blockId + "-C" + (clusterIndex + 1);
+            const driver = clusterEmployees[0];
+            driver.isDriver = true;
+            driver.clusterId = clusterId;
+            driver.isCarpoolMember = true;
+
+            const ridersList = [];
+            clusterEmployees.slice(1).forEach((r) => {
+              r.isCarpoolMember = true;
+              r.clusterId = clusterId;
+              ridersList.push(r);
+            });
+
+            clusters.push({
+              id: clusterId,
+              driver,
+              riders: ridersList,
+            });
+
+            carpoolEmployees.push(...clusterEmployees);
+            idxStart += size;
+            remaining = carpoolCandidates.length - idxStart;
+            clusterIndex++;
+          }
+
+          otherEmployees.push(...nonCandidates);
+        } else {
+          otherEmployees.push(...employees);
+        }
+
+        // build direction-specific arrays and rider trips count
+        const carpoolToWorkEmployees = [];
+        const carpoolToHomeEmployees = [];
+
+        clusters.forEach((cluster) => {
+          const group = [cluster.driver, ...cluster.riders];
+
+          if (def.carpoolToWork) {
+            group.forEach((e, idxMember) => {
+              const isDriver = idxMember === 0;
+              const attendance = e.attendanceStatus;
+              const late = e.lateMinutes;
+              const status =
+                attendance === "absent"
+                  ? "Missed"
+                  : isDriver
+                  ? "Driving"
+                  : late > 0
+                  ? "Awaiting"
+                  : "Picked-up";
+
+              const arrivalLabel =
+                attendance === "absent"
+                  ? "Absent"
+                  : blockId === "b1"
+                  ? late > 0
+                    ? "12:05 am"
+                    : "11:55 pm"
+                  : "Pending";
+
+              const latenessLabel =
+                attendance === "absent"
+                  ? "—"
+                  : late > 0
+                  ? `${late} min late`
+                  : blockId === "b1"
+                  ? "On time"
+                  : "Pending";
+
+              carpoolToWorkEmployees.push({
+                ...e,
+                direction: "to-work",
+                pickupStatus: status,
+                arrivalTime: arrivalLabel,
+                latenessLabel,
+              });
+            });
+
+            const ridersPresent = cluster.riders.filter(
+              (r) => r.attendanceStatus === "present"
+            ).length;
+            totalRiderTripsTonight += ridersPresent;
+          }
+
+          if (def.carpoolToHome) {
+            group.forEach((e, idxMember) => {
+              const isDriver = idxMember === 0;
+              const attendance = e.attendanceStatus;
+              const depart =
+                attendance === "absent"
+                  ? "—"
+                  : def.id === "b8"
+                  ? "1:05 am"
+                  : def.id === "b9"
+                  ? "3:10 am"
+                  : "4:05 am";
+              const arrived =
+                attendance === "absent" ? "No" : idxMember % 3 === 0 ? "Pending" : "Yes";
+
+              carpoolToHomeEmployees.push({
+                ...e,
+                direction: "to-home",
+                departTime: depart,
+                arrivedHome: arrived,
+              });
+            });
+
+            const ridersPresentHome = cluster.riders.filter(
+              (r) => r.attendanceStatus === "present"
+            ).length;
+            totalRiderTripsTonight += ridersPresentHome;
+          }
+        });
+
+        const otherEmployeesToWork = otherEmployees.map((e, idxEmp) => {
+          let eta;
+          let status;
+          let arrival;
+          let lateLabel;
+
+          if (e.attendanceStatus === "absent") {
+            eta = "—";
+            arrival = "Absent";
+            status = "Pending";
+            lateLabel = "—";
+          } else {
+            if (e.lateMinutes > 0) {
+              eta = "Shift start + " + e.lateMinutes + " min";
+              status = "En route";
+              arrival = "Pending";
+              lateLabel = `${e.lateMinutes} min late (ETA)`;
+            } else {
+              eta = "10 min before shift";
+              status =
+                blockId === "b1"
+                  ? "Arrived"
+                  : "Pending";
+              arrival = blockId === "b1" ? "12:02 am" : "Pending";
+              lateLabel = blockId === "b1" ? "On time" : "Pending";
+            }
+          }
+
+          return {
+            ...e,
+            eta,
+            status,
+            arrivalTime: arrival,
+            latenessLabel: lateLabel,
+          };
+        });
+
+        const otherEmployeesToHome = otherEmployees.map((e, idxEmp) => {
+          let depart;
+          let arrived;
+          if (e.attendanceStatus === "absent") {
+            depart = "—";
+            arrived = "No";
+          } else {
+            depart = def.carpoolToHome
+              ? "Shift end"
+              : "Shift end";
+            arrived = idxEmp % 4 === 0 ? "Pending" : "Yes";
+          }
+          return {
+            ...e,
+            departTime: depart,
+            arrivedHome: arrived,
+          };
+        });
+
+        const presentCount = employees.filter(
+          (e) => e.attendanceStatus === "present"
+        ).length;
+        const lateEmployees = employees.filter(
+          (e) => e.attendanceStatus === "present" && e.lateMinutes > 0
+        );
+        const attendanceRate =
+          employees.length > 0 ? presentCount / employees.length : 0;
+        const latenessRate =
+          employees.length > 0 ? lateEmployees.length / employees.length : 0;
+        const lateCount = lateEmployees.length;
+        const lateAvgMinutes =
+          lateCount > 0
+            ? lateEmployees.reduce((sum, e) => sum + e.lateMinutes, 0) /
+              lateCount
+            : 0;
+
+        const coverageRate = Math.min(
+          1,
+          Math.max(0, attendanceRate - latenessRate * 0.15)
+        );
+
+        const clustersCount = clusters.length;
+        const totalRiders = clusters.reduce(
+          (sum, c) => sum + c.riders.length,
+          0
+        );
+        const avgClusterSize =
+          clustersCount > 0 ? totalRiders / clustersCount : 0;
+
+        const activeDrivers = clusters.filter(
+          (c) => c.driver.attendanceStatus === "present"
+        ).length;
+        const driverAbsences = clusters.filter(
+          (c) => c.driver.attendanceStatus === "absent"
+        ).length;
+
+        blocks.push({
+          ...def,
+          employees,
+          carpoolClusters: clusters,
+          carpoolEmployees,
+          otherEmployees,
+          carpoolToWorkEmployees,
+          carpoolToHomeEmployees,
+          otherEmployeesToWork,
+          otherEmployeesToHome,
+          attendanceRate,
+          latenessRate,
+          lateCount,
+          lateAvgMinutes,
+          coverageRate,
+          clustersCount,
+          avgClusterSize,
+          activeDrivers,
+          driverAbsences,
+        });
+      });
+
+      return {
+        blocks,
+        totalEmployees: allEmployees.length,
+        totalRiderTripsTonight,
+      };
+    }
+
+    const MONITORING_DATA = generateMonitoringData();
+    const SHIFT_BLOCKS = MONITORING_DATA.blocks;
+    const TOTAL_EMPLOYEES = MONITORING_DATA.totalEmployees;
+    const TOTAL_RIDER_TRIPS_TONIGHT = MONITORING_DATA.totalRiderTripsTonight;
+
+    const CALLOUT_BLOCKS = [
+      {
+        id: "cb1",
+        shiftBlockId: "b2",
+        shiftLabel: "1:00 am – 9:00 am",
+        required: 3,
+        confirmed: 2,
+        pending: 1,
+        coverageImpactConfirmed: 0.02,
+        coverageImpactAll: 0.03,
+        calloutCostConfirmed: 210,
+        calloutCostAll: 320,
+        reasonSummary: "Late arrival & one absence in assembly and QC roles.",
+        requests: [
+          {
+            id: 1,
+            employeeName: "Worker 021",
+            position: "Assembly Technician",
+            originalShift: "1:00 am – 9:00 am",
+            newShift: "12:00 am – 9:00 am",
+            hours: 1,
+            overtimeCost: 70,
+            status: "Confirmed",
+            reason: "Machine Operator in zone A 1 hour late",
+          },
+          {
+            id: 2,
+            employeeName: "Worker 024",
+            position: "Quality Control Technician",
+            originalShift: "1:00 am – 9:00 am",
+            newShift: "12:00 am – 9:00 am",
+            hours: 1,
+            overtimeCost: 70,
+            status: "Confirmed",
+            reason: "QC coverage below target",
+          },
+          {
+            id: 3,
+            employeeName: "Worker 028",
+            position: "Warehouse Associate",
+            originalShift: "— (off)",
+            newShift: "1:00 am – 5:00 am",
+            hours: 4,
+            overtimeCost: 180,
+            status: "Pending",
+            reason: "Backfill for absent material handler",
+          },
+        ],
+      },
+      {
+        id: "cb2",
+        shiftBlockId: "b3",
+        shiftLabel: "2:00 am – 10:00 am",
+        required: 3,
+        confirmed: 2,
+        pending: 1,
+        coverageImpactConfirmed: 0.015,
+        coverageImpactAll: 0.025,
+        calloutCostConfirmed: 210,
+        calloutCostAll: 310,
+        reasonSummary: "Vacancy in forklift coverage and packaging.",
+        requests: [
+          {
+            id: 4,
+            employeeName: "Worker 041",
+            position: "Forklift Operator",
+            originalShift: "2:00 am – 10:00 am",
+            newShift: "1:00 am – 10:00 am",
+            hours: 1,
+            overtimeCost: 70,
+            status: "Confirmed",
+            reason: "Scheduled operator coming late",
+          },
+          {
+            id: 5,
+            employeeName: "Worker 045",
+            position: "Packaging Associate",
+            originalShift: "— (off)",
+            newShift: "2:00 am – 6:00 am",
+            hours: 4,
+            overtimeCost: 180,
+            status: "Confirmed",
+            reason: "Scheduled associate left work early",
+          },
+          {
+            id: 6,
+            employeeName: "Worker 047",
+            position: "Material Handler",
+            originalShift: "— (off)",
+            newShift: "3:00 am – 7:00 am",
+            hours: 4,
+            overtimeCost: 160,
+            status: "Pending",
+            reason: "Another employee called-in sick",
+          },
+        ],
+      },
+    ];
+
+    const CALLOUT_CANDIDATES = [
+      { id: 1, name: "Worker 051", distanceKm: 1.2, available: "Yes", coverageImpact: "+1", weeklyHours: "36/40" },
+      { id: 2, name: "Worker 072", distanceKm: 2.1, available: "Yes", coverageImpact: "+1", weeklyHours: "32/40" },
+      { id: 3, name: "Worker 089", distanceKm: 3.4, available: "Late", coverageImpact: "0", weeklyHours: "29/40" },
+      { id: 4, name: "Worker 103", distanceKm: 1.6, available: "Yes", coverageImpact: "+1", weeklyHours: "38/40" },
+      { id: 5, name: "Worker 117", distanceKm: 0.9, available: "Maybe", coverageImpact: "+1", weeklyHours: "35/40" },
+    ];
+
+    function computeOverview(shiftBlocks) {
+      const numericAverage = (key) => {
+        let total = 0;
+        let count = 0;
+        shiftBlocks.forEach((b) => {
+          const v = b[key];
+          if (v > 0) {
+            total += v;
+            count += 1;
+          }
+        });
+        return count > 0 ? total / count : 0;
+      };
+
+      const totalClusters = shiftBlocks.reduce((sum, b) => sum + b.clustersCount, 0);
+      const totalActiveDrivers = shiftBlocks.reduce((sum, b) => sum + b.activeDrivers, 0);
+      const totalDriverAbsences = shiftBlocks.reduce((sum, b) => sum + b.driverAbsences, 0);
+      const totalLateCount = shiftBlocks.reduce((sum, b) => sum + b.lateCount, 0);
+
+      const coverage = numericAverage("coverageRate");
+      const attendanceRate = numericAverage("attendanceRate");
+      const latenessRate = numericAverage("latenessRate");
+      const avgClusterSize = numericAverage("avgClusterSize");
+      const avgLateMinutes = numericAverage("lateAvgMinutes");
+
+      return {
+        coverage,
+        attendanceRate,
+        latenessRate,
+        totalLateCount,
+        avgLateMinutes,
+        totalClusters,
+        avgClusterSize,
+        totalActiveDrivers,
+        totalDriverAbsences,
+      };
+    }
+
+    function computeCalloutSummary(blocks) {
+      const totalRequired = blocks.reduce((s, b) => s + b.required, 0);
+      const confirmed = blocks.reduce((s, b) => s + b.confirmed, 0);
+      const pending = blocks.reduce((s, b) => s + b.pending, 0);
+      const coverageImpactConfirmed = blocks.reduce(
+        (s, b) => s + b.coverageImpactConfirmed,
+        0
+      );
+      const coverageImpactAll = blocks.reduce(
+        (s, b) => s + b.coverageImpactAll,
+        0
+      );
+      const costConfirmed = blocks.reduce((s, b) => s + b.calloutCostConfirmed, 0);
+      const costAll = blocks.reduce((s, b) => s + b.calloutCostAll, 0);
+
+      return {
+        totalRequired,
+        confirmed,
+        pending,
+        coverageImpactConfirmed,
+        coverageImpactAll,
+        costConfirmed,
+        costAll,
+      };
+    }
+
+    function CoveragePill({ coverageRate }) {
+      const lvl = coverageLevel(coverageRate);
+      return (
+        <span className={"coverage-pill " + lvl.tone}>
+          <span className="coverage-dot" />
+          {lvl.label}
+        </span>
+      );
+    }
+
+    function ShiftBlockBullets({ block }) {
+      const lvl = coverageLevel(block.coverageRate);
+      return (
+        <ul className="shift-bullets">
+          <li>
+            Coverage confidence: <strong>{lvl.label}</strong> (
+            {Math.round(block.coverageRate * 100)}%)
+          </li>
+          <li>
+            Carpool clusters: <strong>{block.clustersCount}</strong> (avg{" "}
+            {block.avgClusterSize.toFixed(1)} riders)
+          </li>
+          <li>
+            Attendance rate:{" "}
+            <strong>{Math.round(block.attendanceRate * 100)}%</strong> • Lateness
+            rate: <strong>{Math.round(block.latenessRate * 100)}%</strong>
+          </li>
+          <li>
+            Lateness score:{" "}
+            <strong>
+              {block.lateCount} workers late • avg{" "}
+              {block.lateAvgMinutes.toFixed(0)} min
+            </strong>
+          </li>
+        </ul>
+      );
+    }
+    function CarpoolNetworkMap() {
+      return (
+        <div className="network-shell">
+          <div className="road-horizontal main">
+            <div className="lane-dashed" />
+          </div>
+          <div className="road-horizontal secondary">
+            <div className="lane-dashed" />
+          </div>
+          <div className="road-vertical left">
+            <div className="lane-dashed-vertical" />
+          </div>
+          <div className="road-vertical center">
+            <div className="lane-dashed-vertical" />
+          </div>
+          <div className="road-vertical right">
+            <div className="lane-dashed-vertical" />
+          </div>
+
+          <div className="network-route-main" />
+          <div className="network-route-branch" />
+
+          <div className="network-pin driver">D</div>
+          <div className="network-pin rider1">R1</div>
+          <div className="network-pin rider2">R2</div>
+          <div className="network-pin rider3">R3</div>
+          <div className="network-pin work">WS</div>
+
+          <div className="network-legend">
+            <span className="legend-dot driver" /> Driver
+            <span className="legend-dot rider" /> Riders
+            <span className="legend-dot work" /> Worksite
+          </div>
+
+          <div className="network-footer">
+            <div>
+              <strong>Sample carpool route</strong>
+              <div>Route connects driver home, clustered pick-ups, and factory gate.</div>
+            </div>
+            <div className="network-footer-tag">ETA 10 min early</div>
+          </div>
+        </div>
+      );
+    }
+
+    function OtherEmployeesMap() {
+      return (
+        <div className="other-network-shell">
+          <div className="grid-road h h1" />
+          <div className="grid-road h h2" />
+          <div className="grid-road h h3" />
+          <div className="grid-road v v1" />
+          <div className="grid-road v v2" />
+          <div className="grid-road v v3" />
+
+          {/* Samples of live locations */}
+          <div className="other-dot" style={{ left: "18%", top: "28%" }} />
+          <div
+            className="other-dot enroute"
+            style={{ left: "48%", top: "58%" }}
+          />
+          <div
+            className="other-dot enroute"
+            style={{ left: "76%", top: "53%" }}
+          />
+          <div
+            className="other-dot arrived"
+            style={{ left: "82%", top: "26%" }}
+          />
+          <div
+            className="other-dot"
+            style={{ left: "32%", top: "82%" }}
+          />
+
+          <div className="other-map-legend">
+            <span className="legend-dot" style={{ background: "#60a5fa" }} /> At
+            home
+            <span className="legend-dot" style={{ background: "#f97316" }} />{" "}
+            En route
+            <span className="legend-dot" style={{ background: "#22c55e" }} />{" "}
+            Near factory
+          </div>
+
+          <div className="other-map-footer">
+            <div>
+              <strong>Non-carpool view</strong>
+              <div>Locations only for employees who opted into live tracking.</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function MonitoringDetail({ block }) {
+      const lvl = coverageLevel(block.coverageRate);
+      const hasCarpoolToWork = block.carpoolToWork && block.carpoolToWorkEmployees.length > 0;
+      const hasCarpoolToHome = block.carpoolToHome && block.carpoolToHomeEmployees.length > 0;
+
+      return (
+        <div className="card soft" style={{ marginTop: 10 }}>
+          <div className="card-header-row">
+            <div>
+              <div className="card-title">
+                Monitoring • {block.label}
+              </div>
+              <div className="card-subtitle">
+                Carpool and non-carpool monitoring for this shift block, as of 12:00 am.
+              </div>
+            </div>
+            <CoveragePill coverageRate={block.coverageRate} />
+          </div>
+
+          <div className="chip-row">
+            <span className="badge">
+              Coverage: {lvl.label} ({Math.round(block.coverageRate * 100)}%)
+            </span>
+            <span className="badge">
+              Attendance: {Math.round(block.attendanceRate * 100)}%
+            </span>
+            <span className="badge">
+              Lateness: {Math.round(block.latenessRate * 100)}%
+            </span>
+            <span className="badge">
+              Lateness score: {block.lateCount} late •{" "}
+              {block.lateAvgMinutes.toFixed(0)} min avg
+            </span>
+            <span className="badge">
+              Carpool clusters: {block.clustersCount} (avg{" "}
+              {block.avgClusterSize.toFixed(1)} riders)
+            </span>
+            <span className="badge">
+              Active drivers: {block.activeDrivers}
+            </span>
+            <span className="badge">
+              Driver absences: {block.driverAbsences}
+            </span>
+          </div>
+
+          {/* Carpool segment */}
+          <div className="section-title">Carpool group (drivers & riders)</div>
+
+          {hasCarpoolToWork ? (
+            <div className="network-card">
+              <div className="card-header-row" style={{ marginBottom: 4 }}>
+                <div>
+                  <div className="card-title" style={{ fontSize: 14 }}>
+                    To-work live carpool network
+                  </div>
+                  <div className="card-subtitle">
+                    Sample clustered route for this block. Commovo targets arrival 10 minutes
+                    before shift start for riders.
+                  </div>
+                </div>
+              </div>
+              <CarpoolNetworkMap />
+            </div>
+          ) : (
+            <div className="muted-text">
+              Commovo does not provide to-work carpool for this block (shift
+              start outside 12:00 am–5:00 am service window).
+            </div>
+          )}
+
+          {hasCarpoolToWork && (
+            <div className="table-card">
+              <div className="card-title" style={{ fontSize: 13 }}>
+                Employee-riders & drivers • to work
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Position</th>
+                    <th>Shift</th>
+                    <th>Attendance</th>
+                    <th>Arrival time</th>
+                    <th>Lateness</th>
+                    <th>Pick-up status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.carpoolToWorkEmployees.map((e) => (
+                    <tr key={e.id}>
+                      <td>{e.name}</td>
+                      <td>
+                        {e.isDriver ? "🚗 Driver" : "👤 Rider"}
+                      </td>
+                      <td>{e.position}</td>
+                      <td>{e.shiftLabel}</td>
+                      <td>
+                        <span
+                          className={
+                            "status-pill " +
+                            (e.attendanceStatus === "present" ? "green" : "red")
+                          }
+                        >
+                          <span className="status-dot" />
+                          {e.attendanceStatus === "present" ? "Present" : "Absent"}
+                        </span>
+                      </td>
+                      <td>{e.arrivalTime}</td>
+                      <td>{e.latenessLabel}</td>
+                      <td>{e.pickupStatus}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Carpool to-home */}
+          <div className="table-card" style={{ marginTop: 8 }}>
+            <div className="card-title" style={{ fontSize: 13 }}>
+              Carpool group • to home
+            </div>
+            {!block.carpoolToHome ? (
+              <div className="muted-text">
+                Commovo rides home are not available for this block because the
+                shift end falls outside the 12:00 am–5:00 am service window.
+              </div>
+            ) : hasCarpoolToHome ? (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Position</th>
+                    <th>Departed worksite</th>
+                    <th>Arrived home</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.carpoolToHomeEmployees.map((e) => (
+                    <tr key={e.id + "-home"}>
+                      <td>{e.name}</td>
+                      <td>{e.isDriver ? "🚗" : "👤"}</td>
+                      <td>{e.position}</td>
+                      <td>{e.departTime}</td>
+                      <td>{e.arrivedHome}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="muted-text">
+                No carpooled workers have departed the worksite yet for this
+                block.
+              </div>
+            )}
+          </div>
+
+          {/* Other employees segment */}
+          <div className="section-title">Other employees (non-carpool)</div>
+
+          <div className="network-card">
+            <div className="card-header-row" style={{ marginBottom: 4 }}>
+              <div>
+                <div className="card-title" style={{ fontSize: 14 }}>
+                  To-work live location • non-carpool employees
+                </div>
+                <div className="card-subtitle">
+                  Factory workers who are not using Commovo&apos;s carpool tonight, but
+                  opted into live tracking or prompt-only attendance.
+                </div>
+              </div>
+            </div>
+            <OtherEmployeesMap />
+          </div>
+
+          <div className="table-card">
+            <div className="card-title" style={{ fontSize: 13 }}>
+              Non-carpool employees • to work
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Position</th>
+                  <th>Shift</th>
+                  <th>Attendance</th>
+                  <th>ETA</th>
+                  <th>Arrival</th>
+                  <th>Lateness</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {block.otherEmployeesToWork.map((e) => (
+                  <tr key={e.id + "-other-work"}>
+                    <td>{e.name}</td>
+                    <td>{e.position}</td>
+                    <td>{e.shiftLabel}</td>
+                    <td>
+                      <span
+                        className={
+                          "status-pill " +
+                          (e.attendanceStatus === "present"
+                            ? "green"
+                            : "red")
+                        }
+                      >
+                        <span className="status-dot" />
+                        {e.attendanceStatus === "present" ? "Present" : "Absent"}
+                      </span>
+                    </td>
+                    <td>{e.eta}</td>
+                    <td>{e.arrivalTime}</td>
+                    <td>{e.latenessLabel}</td>
+                    <td>
+                      <span
+                        className={
+                          "status-pill " +
+                          (e.status === "Arrived"
+                            ? "green"
+                            : e.status === "En route"
+                            ? "amber"
+                            : "blue")
+                        }
+                      >
+                        <span className="status-dot" />
+                        {e.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="table-card" style={{ marginTop: 8 }}>
+            <div className="card-title" style={{ fontSize: 13 }}>
+              Non-carpool employees • to home
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Position</th>
+                  <th>Departed worksite</th>
+                  <th>Arrived home</th>
+                </tr>
+              </thead>
+              <tbody>
+                {block.otherEmployeesToHome.map((e) => (
+                  <tr key={e.id + "-other-home"}>
+                    <td>{e.name}</td>
+                    <td>{e.position}</td>
+                    <td>{e.departTime}</td>
+                    <td>{e.arrivedHome}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function HomeView({
+      shiftBlocks,
+      calloutBlocks,
+      onOpenMonitoringBlock,
+      onOpenCalloutsBlock,
+      calloutStrategy,
+      driverRate,
+      riderContribution,
+    }) {
+      const overview = useMemo(
+        () => computeOverview(shiftBlocks),
+        [shiftBlocks]
+      );
+      const calloutSummary = useMemo(
+        () => computeCalloutSummary(calloutBlocks),
+        [calloutBlocks]
+      );
+
+      const overallCoverageLevel = coverageLevel(overview.coverage);
+
+      const calloutPreferenceLabel =
+        calloutStrategy === "coverage"
+          ? "Maximize Coverage"
+          : calloutStrategy === "cost"
+          ? "Minimize Labour Cost"
+          : "Case Dependent";
+
+      // costs based on real carpool trips tonight
+      const totalRiderTripsTonight = TOTAL_RIDER_TRIPS_TONIGHT;
+      const tonightDriverPayout = driverRate * totalRiderTripsTonight;
+      const tonightRiderContribution =
+        riderContribution * totalRiderTripsTonight;
+      const tonightEmployerNet = Math.max(
+        tonightDriverPayout - tonightRiderContribution,
+        0
+      );
+
+      const nightsPerMonth = 26;
+      const monthlyDriverPayout = tonightDriverPayout * nightsPerMonth;
+      const monthlyRiderContribution =
+        tonightRiderContribution * nightsPerMonth;
+      const monthlyEmployerNet = Math.max(
+        monthlyDriverPayout - monthlyRiderContribution,
+        0
+      );
+
+      const perUserManagers = MANAGERS * MANAGER_FEE;
+      const perUserDriversRiders = (DRIVERS + RIDERS) * DRIVER_RIDER_FEE;
+      const perUserOthers = OTHERS * OTHER_EMP_FEE;
+      const perUserTotal = perUserManagers + perUserDriversRiders + perUserOthers;
+      const SAAS_PLAN_BASE = 1000;
+      const monthlySaasTotal = SAAS_PLAN_BASE + perUserTotal;
+
+      return (
+        <div className="layout-grid">
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Tonight&apos;s Dashboard</div>
+                  <div className="card-subtitle">
+                    {TODAY_LABEL} • {CURRENT_TIME_LABEL} • current service focus:{" "}
+                    <strong>1:00 am – 9:00 am block</strong>.
+                  </div>
+                </div>
+                <CoveragePill coverageRate={overview.coverage} />
+              </div>
+
+              <div className="section-title">Overview</div>
+              <div className="metric-strip">
+                <div className="metric-card">
+                  <div className="metric-label">Coverage confidence score</div>
+                  <div className="metric-value">
+                    {overallCoverageLevel.label}
+                  </div>
+                  <div className="metric-note">
+                    {Math.round(overview.coverage * 100)}% of scheduled workers
+                    covered across all blocks.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Attendance rate</div>
+                  <div className="metric-value">
+                    {Math.round(overview.attendanceRate * 100)}%
+                  </div>
+                  <div className="metric-note">
+                    Averaged across all 186 factory employees on shift tonight.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Lateness rate</div>
+                  <div className="metric-value">
+                    {Math.round(overview.latenessRate * 100)}%
+                  </div>
+                  <div className="metric-note">
+                    {overview.totalLateCount} workers late • avg{" "}
+                    {overview.avgLateMinutes.toFixed(0)} min.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Carpool clusters</div>
+                  <div className="metric-value">
+                    {overview.totalClusters}
+                  </div>
+                  <div className="metric-note">
+                    Avg cluster size {overview.avgClusterSize.toFixed(1)} riders
+                    (min 4, up to 7).
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Active drivers</div>
+                  <div className="metric-value">
+                    {overview.totalActiveDrivers}
+                  </div>
+                  <div className="metric-note">
+                    Drivers who confirmed and started a driving shift tonight.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Driver absence</div>
+                  <div className="metric-value">
+                    {overview.totalDriverAbsences}
+                  </div>
+                  <div className="metric-note">
+                    Drivers who missed both driving and work shifts.
+                  </div>
+                </div>
+              </div>
+
+              {/* Shift block lists - clicking View jumps into Monitoring tab */}
+              {SHIFT_GROUPS.map((g) => {
+                const [open, setOpen] = React.useState(false);
+                const blocks = shiftBlocks.filter((b) => b.group === g.id);
+                return (
+                  <div key={g.id}>
+                    <div className="shift-group-header">
+                      <span>{g.label}</span>
+                      <button
+                        className="toggle-btn"
+                        onClick={() => setOpen((o) => !o)}
+                      >
+                        <span>{open ? "▾" : "▸"}</span>
+                        {open ? "Hide" : "Show"} shift blocks
+                      </button>
+                    </div>
+                    {open && (
+                      <div className="shift-block-list">
+                        {blocks.map((b) => (
+                          <div key={b.id} className="shift-row">
+                            <div className="shift-main">
+                              <div className="shift-label">{b.label}</div>
+                              <ShiftBlockBullets block={b} />
+                            </div>
+                            <button
+                              className="view-btn view-btn-primary"
+                              onClick={() => onOpenMonitoringBlock(b.id)}
+                            >
+                              View in Monitoring
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Callouts summary */}
+            <div className="card soft" style={{ marginTop: 10 }}>
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Callouts tonight</div>
+                  <div className="card-subtitle">
+                    Required, confirmed, and pending callouts across impacted
+                    blocks.
+                  </div>
+                </div>
+                <span className="badge orange">
+                  Preference: {calloutPreferenceLabel}
+                </span>
+              </div>
+
+              <div className="callout-summary-row">
+                <div className="metric-card">
+                  <div className="metric-label">Total required callouts</div>
+                  <div className="metric-value">
+                    {calloutSummary.totalRequired}
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Confirmed callouts</div>
+                  <div className="metric-value">
+                    {calloutSummary.confirmed}
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Pending callouts</div>
+                  <div className="metric-value">
+                    {calloutSummary.pending}
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Coverage impact</div>
+                  <div className="metric-value">
+                    +{(calloutSummary.coverageImpactConfirmed * 100).toFixed(1)}%
+                  </div>
+                  <div className="metric-note">
+                    Up to +{(calloutSummary.coverageImpactAll * 100).toFixed(1)}% if all
+                    pending callouts confirm.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Callout cost (confirmed)</div>
+                  <div className="metric-value">
+                    {formatCurrency(calloutSummary.costConfirmed)}
+                  </div>
+                  <div className="metric-note">
+                    +{formatCurrency(calloutSummary.costAll - calloutSummary.costConfirmed)}{" "}
+                    if all pending confirm.
+                  </div>
+                </div>
+              </div>
+
+              <div className="section-title">Impacted shift blocks</div>
+              <div className="shift-block-list">
+                {calloutBlocks.map((b) => (
+                  <div key={b.id} className="callout-block-row">
+                    <div>
+                      <div className="callout-kpi">{b.shiftLabel}</div>
+                      <div className="callout-note">
+                        Required {b.required} • confirmed {b.confirmed} • pending{" "}
+                        {b.pending}.
+                      </div>
+                    </div>
+                    <button
+                      className="view-btn"
+                      onClick={() => onOpenCalloutsBlock(b.id)}
+                    >
+                      View in Callouts
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right column: Costs and non-carpool summary */}
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Monthly running cost</div>
+                  <div className="card-subtitle">
+                    SaaS subscription, per-user access, and net carpool cost based on
+                    tonight&apos;s carpool configuration.
+                  </div>
+                </div>
+              </div>
+
+              <div className="cost-summary">
+                <div className="cost-line">
+                  <div className="cost-label">SaaS plan (base)</div>
+                  <div className="cost-value">
+                    {formatCurrency(1000)} / month
+                  </div>
+                </div>
+                <div className="cost-line">
+                  <div className="cost-label">
+                    Manager access ({MANAGERS} × ${MANAGER_FEE})
+                  </div>
+                  <div className="cost-value">
+                    {formatCurrency(MANAGERS * MANAGER_FEE)}
+                  </div>
+                </div>
+                <div className="cost-line">
+                  <div className="cost-label">
+                    Driver / rider access ({DRIVERS + RIDERS} × ${DRIVER_RIDER_FEE})
+                  </div>
+                  <div className="cost-value">
+                    {formatCurrency((DRIVERS + RIDERS) * DRIVER_RIDER_FEE)}
+                  </div>
+                </div>
+                <div className="cost-line">
+                  <div className="cost-label">
+                    Other employees ({OTHERS} × ${OTHER_EMP_FEE})
+                  </div>
+                  <div className="cost-value">
+                    {formatCurrency(OTHERS * OTHER_EMP_FEE)}
+                  </div>
+                </div>
+                <hr className="soft" />
+                <div className="cost-line">
+                  <div className="cost-label">Total SaaS + access</div>
+                  <div className="cost-value">
+                    {formatCurrency(monthlySaasTotal)} / month
+                  </div>
+                </div>
+              </div>
+
+              <div className="section-title">Carpool incentives (tonight)</div>
+              <div className="mini-metric-row">
+                <div className="mini-metric">
+                  Driver role premium
+                  <span className="value">
+                    {formatCurrencyPrecise(driverRate)} / rider pick-up
+                  </span>
+                </div>
+                <div className="mini-metric">
+                  Rider contribution
+                  <span className="value">
+                    {formatCurrencyPrecise(riderContribution)} / carpooled ride
+                  </span>
+                </div>
+              </div>
+
+              <div className="cost-summary" style={{ marginTop: 8 }}>
+                <div className="cost-line">
+                  <div className="cost-label">
+                    Total driver payout (month est.)
+                  </div>
+                  <div className="cost-value">
+                    {formatCurrency(monthlyDriverPayout)}
+                  </div>
+                </div>
+                <div className="cost-line">
+                  <div className="cost-label">
+                    Total rider contributions (month est.)
+                  </div>
+                  <div className="cost-value">
+                    {formatCurrency(monthlyRiderContribution)}
+                  </div>
+                </div>
+                <div className="cost-line">
+                  <div className="cost-label">
+                    Employer net carpool cost (month)
+                  </div>
+                  <div className="cost-value">
+                    {formatCurrency(monthlyEmployerNet)}
+                  </div>
+                </div>
+                <hr className="soft" />
+                <div className="cost-line">
+                  <div className="cost-label">Tonight&apos;s driver payout</div>
+                  <div className="cost-value">
+                    {formatCurrencyPrecise(tonightDriverPayout)}
+                  </div>
+                </div>
+                <div className="cost-line">
+                  <div className="cost-label">Tonight&apos;s rider contributions</div>
+                  <div className="cost-value">
+                    {formatCurrencyPrecise(tonightRiderContribution)}
+                  </div>
+                </div>
+                <div className="cost-line">
+                  <div className="cost-label">
+                    Tonight&apos;s employer net carpool cost
+                  </div>
+                  <div className="cost-value">
+                    {formatCurrencyPrecise(tonightEmployerNet)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card" style={{ marginTop: 10 }}>
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Non-carpool employees</div>
+                  <div className="card-subtitle">
+                    Employees who do not use Commovo carpools but still confirm attendance.
+                  </div>
+                </div>
+              </div>
+              <div className="mini-metric-row">
+                <div className="mini-metric">
+                  Live location opted-in
+                  <span className="value">62 employees</span>
+                </div>
+                <div className="mini-metric">
+                  Time-based prompts only
+                  <span className="value">52 employees</span>
+                </div>
+              </div>
+              <div className="muted-text">
+                Live location for non-carpool employees only begins 2–3 hours
+                before shift start and always requires consent; others use
+                check-in and travel prompts only.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function CalloutsView({
+      calloutStrategy,
+      setCalloutStrategy,
+      calloutBlocks,
+      shiftBlocks,
+      initialSelectedBlockId,
+    }) {
+      const summary = useMemo(
+        () => computeCalloutSummary(calloutBlocks),
+        [calloutBlocks]
+      );
+
+      const [selectedBlockId, setSelectedBlockId] = useState(
+        initialSelectedBlockId || calloutBlocks[0].id
+      );
+      const selectedBlock =
+        calloutBlocks.find((b) => b.id === selectedBlockId) ||
+        calloutBlocks[0];
+
+      const [decisions, setDecisions] = useState({});
+
+      const decisionBlocks =
+        calloutStrategy === "case"
+          ? shiftBlocks.filter((b) => b.coverageRate < COVERAGE_TARGET)
+          : [];
+
+      function updateDecision(id, choice) {
+        setDecisions((prev) => ({ ...prev, [id]: choice }));
+      }
+
+      return (
+        <div className="layout-grid">
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Callouts overview</div>
+                  <div className="card-subtitle">
+                    Live view of callouts across overnight factory shifts.
+                  </div>
+                </div>
+                <span className="badge orange">
+                  Preference:{" "}
+                  {calloutStrategy === "coverage"
+                    ? "Maximize Coverage"
+                    : calloutStrategy === "cost"
+                    ? "Minimize Labour Cost"
+                    : "Case Dependent"}
+                </span>
+              </div>
+
+              <div className="callout-summary-row">
+                <div className="metric-card">
+                  <div className="metric-label">Total required</div>
+                  <div className="metric-value">{summary.totalRequired}</div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Confirmed</div>
+                  <div className="metric-value">{summary.confirmed}</div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Pending</div>
+                  <div className="metric-value">{summary.pending}</div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Coverage impact</div>
+                  <div className="metric-value">
+                    +{(summary.coverageImpactConfirmed * 100).toFixed(1)}%
+                  </div>
+                  <div className="metric-note">
+                    Up to +{(summary.coverageImpactAll * 100).toFixed(1)}% if all
+                    pending confirm.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Confirmed cost</div>
+                  <div className="metric-value">
+                    {formatCurrency(summary.costConfirmed)}
+                  </div>
+                  <div className="metric-note">
+                    +{formatCurrency(summary.costAll - summary.costConfirmed)} potential
+                    additional.
+                  </div>
+                </div>
+              </div>
+
+              <div className="section-title">Shift blocks with callouts</div>
+              <div className="shift-block-list">
+                {calloutBlocks.map((b) => (
+                  <div key={b.id} className="callout-block-row">
+                    <div>
+                      <div className="callout-kpi">{b.shiftLabel}</div>
+                      <div className="callout-note">
+                        Required {b.required} • confirmed {b.confirmed} • pending{" "}
+                        {b.pending}
+                      </div>
+                    </div>
+                    <button
+                      className={
+                        "view-btn " +
+                        (selectedBlockId === b.id ? "view-btn-primary" : "")
+                      }
+                      onClick={() => setSelectedBlockId(b.id)}
+                    >
+                      View details
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="section-title">Callout requests</div>
+              <div className="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Position</th>
+                      <th>Original shift</th>
+                      <th>New shift</th>
+                      <th>Callout hrs</th>
+                      <th>Overtime cost</th>
+                      <th>Status</th>
+                      <th>Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedBlock.requests.map((r) => (
+                      <tr key={r.id}>
+                        <td>{r.employeeName}</td>
+                        <td>{r.position}</td>
+                        <td>{r.originalShift}</td>
+                        <td>{r.newShift}</td>
+                        <td>{r.hours}</td>
+                        <td>{formatCurrency(r.overtimeCost)}</td>
+                        <td>
+                          <span
+                            className={
+                              "status-pill " +
+                              (r.status === "Confirmed" ? "green" : "amber")
+                            }
+                          >
+                            <span className="status-dot" />
+                            {r.status}
+                          </span>
+                        </td>
+                        <td>{r.reason}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Live callout decision requests</div>
+                  <div className="card-subtitle">
+                    Only active when default focus is set to{" "}
+                    <strong>Case Dependent</strong>.
+                  </div>
+                </div>
+              </div>
+              {calloutStrategy !== "case" ? (
+                <div className="muted-text">
+                  Switch to <strong>Case Dependent</strong> in the Account tab to
+                  receive real-time decisions when coverage drops below target.
+                </div>
+              ) : decisionBlocks.length === 0 ? (
+                <div className="muted-text">
+                  All shift blocks currently meet or exceed the coverage target of{" "}
+                  {Math.round(COVERAGE_TARGET * 100)}%.
+                </div>
+              ) : (
+                <div className="shift-block-list">
+                  {decisionBlocks.map((b) => {
+                    const lvl = coverageLevel(b.coverageRate);
+                    const decision = decisions[b.id];
+                    return (
+                      <div key={b.id} className="callout-block-row">
+                        <div>
+                          <div className="callout-kpi">{b.label}</div>
+                          <div className="callout-note">
+                            Coverage {Math.round(b.coverageRate * 100)}% • target{" "}
+                            {Math.round(COVERAGE_TARGET * 100)}% •{" "}
+                            <span className={"coverage-pill " + lvl.tone}>
+                              <span className="coverage-dot" />
+                              {lvl.label}
+                            </span>
+                          </div>
+                          {decision && (
+                            <div className="muted-text">
+                              Decision recorded:{" "}
+                              <strong>
+                                {decision === "coverage"
+                                  ? "Authorize coverage-maximizing callouts"
+                                  : "Minimize labour cost for this block"}
+                              </strong>
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <button
+                            className="view-btn view-btn-primary"
+                            style={{ marginBottom: 4 }}
+                            onClick={() => updateDecision(b.id, "coverage")}
+                          >
+                            Maximize coverage
+                          </button>
+                          <button
+                            className="view-btn"
+                            onClick={() => updateDecision(b.id, "cost")}
+                          >
+                            Minimize labour cost
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="card" style={{ marginTop: 10 }}>
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Top callout candidates</div>
+                  <div className="card-subtitle">
+                    Ranked by distance to factory, availability, and hours remaining.
+                  </div>
+                </div>
+              </div>
+              <div className="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Distance</th>
+                      <th>Available?</th>
+                      <th>Coverage impact</th>
+                      <th>Weekly hrs</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {CALLOUT_CANDIDATES.map((c) => {
+                      let cls = "green";
+                      let label = "Yes";
+                      if (c.available === "Late") {
+                        cls = "red";
+                        label = "Already late";
+                      } else if (c.available === "Maybe") {
+                        cls = "amber";
+                        label = "Maybe";
+                      }
+                      return (
+                        <tr key={c.id}>
+                          <td>{c.name}</td>
+                          <td>{c.distanceKm.toFixed(1)} km</td>
+                          <td>
+                            <span className={"status-pill " + cls}>
+                              <span className="status-dot" />
+                              {label}
+                            </span>
+                          </td>
+                          <td>{c.coverageImpact}</td>
+                          <td>{c.weeklyHours}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <div className="muted-text">
+                  When you approve a coverage-first decision, Commovo uses this list
+                  to decide who to call out first.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function MonitoringView({
+      shiftBlocks,
+      selectedBlockId,
+      setSelectedBlockId,
+    }) {
+      const [open, setOpen] = useState(true);
+      const selectedBlock =
+        shiftBlocks.find((b) => b.id === selectedBlockId) || shiftBlocks[1];
+      const overview = useMemo(
+        () => computeOverview(shiftBlocks),
+        [shiftBlocks]
+      );
+
+      return (
+        <div className="layout-grid">
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Monitoring overview</div>
+                  <div className="card-subtitle">
+                    Carpool and non-carpool monitoring across all overnight factory
+                    shift blocks.
+                  </div>
+                </div>
+              </div>
+
+              <div className="metric-strip">
+                <div className="metric-card">
+                  <div className="metric-label">Total employees tonight</div>
+                  <div className="metric-value">{TOTAL_EMPLOYEES}</div>
+                  <div className="metric-note">
+                    All workers scheduled across monitored blocks.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Carpool clusters</div>
+                  <div className="metric-value">{overview.totalClusters}</div>
+                  <div className="metric-note">
+                    Avg cluster size {overview.avgClusterSize.toFixed(1)} riders.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Active drivers</div>
+                  <div className="metric-value">{overview.totalActiveDrivers}</div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Driver absence</div>
+                  <div className="metric-value">
+                    {overview.totalDriverAbsences}
+                  </div>
+                </div>
+              </div>
+
+              <div className="section-title">Shift blocks</div>
+              <div className="shift-group-header">
+                <span>All monitored blocks</span>
+                <button
+                  className="toggle-btn"
+                  onClick={() => setOpen((o) => !o)}
+                >
+                  <span>{open ? "▾" : "▸"}</span>
+                  {open ? "Hide" : "Show"} list
+                </button>
+              </div>
+              {open && (
+                <div className="shift-block-list">
+                  {shiftBlocks.map((b) => (
+                    <div key={b.id} className="shift-row">
+                      <div className="shift-main">
+                        <div className="shift-label">{b.label}</div>
+                        <ShiftBlockBullets block={b} />
+                      </div>
+                      <button
+                        className={
+                          "view-btn " +
+                          (selectedBlockId === b.id ? "view-btn-primary" : "")
+                        }
+                        onClick={() => setSelectedBlockId(b.id)}
+                      >
+                        View details
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <MonitoringDetail block={selectedBlock} />
+          </div>
+
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Tonight&apos;s driver snapshot</div>
+                  <div className="card-subtitle">
+                    High-level view of factory carpool drivers.
+                  </div>
+                </div>
+              </div>
+              <div className="mini-metric-row">
+                <div className="mini-metric">
+                  Drivers enrolled
+                  <span className="value">{DRIVERS}</span>
+                </div>
+                <div className="mini-metric">
+                  Drivers scheduled tonight
+                  <span className="value">{Math.max(overview.totalActiveDrivers, 20)}</span>
+                </div>
+                <div className="mini-metric">
+                  Avg riders per driver
+                  <span className="value">
+                    {overview.avgClusterSize > 0
+                      ? overview.avgClusterSize.toFixed(1)
+                      : "4.5"}
+                  </span>
+                </div>
+                <div className="mini-metric">
+                  Approx. carpool rides tonight
+                  <span className="value">
+                    ~{TOTAL_RIDER_TRIPS_TONIGHT}
+                  </span>
+                </div>
+              </div>
+              <div className="muted-text">
+                These figures are based on the sample 186-employee factory and Commovo&apos;s
+                overnight carpool rules (service only when shift start or end is
+                between 12:00 am and 5:00 am).
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function WorkforceView() {
+      const [expandedId, setExpandedId] = useState(null);
+
+      const employees = useMemo(() => {
+        const list = [];
+        SHIFT_BLOCKS.forEach((b) => {
+          b.employees.forEach((e) => {
+            list.push(e);
+          });
+        });
+        return list;
+      }, []);
+
+      const totalEmployees = employees.length;
+      const totalShiftBlocks = SHIFT_BLOCKS.length;
+      const confirmedCount = employees.filter(
+        (e) => e.scheduleStatus === "Confirmed"
+      ).length;
+      const pendingCount = totalEmployees - confirmedCount;
+
+      return (
+        <div className="layout-grid">
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Workforce scheduling overview</div>
+                  <div className="card-subtitle">
+                    Scheduling health for the 186-worker factory this week.
+                  </div>
+                </div>
+              </div>
+
+              <div className="metric-strip">
+                <div className="metric-card">
+                  <div className="metric-label">Total employees</div>
+                  <div className="metric-value">{totalEmployees}</div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Shift blocks tonight</div>
+                  <div className="metric-value">{totalShiftBlocks}</div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Schedules confirmed</div>
+                  <div className="metric-value">{confirmedCount}</div>
+                  <div className="metric-note">
+                    Out of {totalEmployees} workers.
+                  </div>
+                </div>
+                <div className="metric-card">
+                  <div className="metric-label">Schedules pending</div>
+                  <div className="metric-value">{pendingCount}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card" style={{ marginTop: 10 }}>
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">
+                    Employees & default availability
+                  </div>
+                  <div className="card-subtitle">
+                    Click a worker to see their Monday–Sunday default availability.
+                  </div>
+                </div>
+              </div>
+
+              <div className="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Position</th>
+                      <th>Type</th>
+                      <th>Max hours / week</th>
+                      <th>Schedule status</th>
+                      <th>Primary shift block</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {employees.map((e) => (
+                      <React.Fragment key={e.id}>
+                        <tr
+                          className="employee-row"
+                          onClick={() =>
+                            setExpandedId((prev) => (prev === e.id ? null : e.id))
+                          }
+                        >
+                          <td>{e.name}</td>
+                          <td>{e.position}</td>
+                          <td>{e.employmentType}</td>
+                          <td>{e.maxHours}</td>
+                          <td>
+                            <span
+                              className={
+                                "status-pill " +
+                                (e.scheduleStatus === "Confirmed"
+                                  ? "green"
+                                  : "amber")
+                              }
+                            >
+                              <span className="status-dot" />
+                              {e.scheduleStatus}
+                            </span>
+                          </td>
+                          <td>{e.shiftLabel}</td>
+                        </tr>
+                        {expandedId === e.id && (
+                          <tr className="availability-row">
+                            <td colSpan="6" className="availability-cell">
+                              <strong>Default availability</strong>
+                              <div className="availability-grid">
+                                {Object.entries(e.availability).map(
+                                  ([day, range]) => (
+                                    <div
+                                      key={day}
+                                      className="availability-pill"
+                                    >
+                                      {day}: {range}
+                                    </div>
+                                  )
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Scheduling notes</div>
+                  <div className="card-subtitle">
+                    How Commovo uses schedules for monitoring and callouts.
+                  </div>
+                </div>
+              </div>
+              <div className="muted-text">
+                • Workers confirm or adjust their shifts in the mobile app, which
+                then drives monitoring, carpools, and callouts.<br />
+                • Callouts are triggered whenever coverage in a
+                block drops below your target.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AccountView({
+      calloutStrategy,
+      setCalloutStrategy,
+      driverRate,
+      setDriverRate,
+      riderContribution,
+      setRiderContribution,
+    }) {
+      return (
+        <div className="layout-grid">
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Callout & scheduling rules</div>
+                  <div className="card-subtitle">
+                    Default callout focus and lateness thresholds for this plant.
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="input-label">Default callout focus</div>
+                <button
+                  className={
+                    "radio-pill " +
+                    (calloutStrategy === "coverage" ? "active" : "")
+                  }
+                  onClick={() => setCalloutStrategy("coverage")}
+                >
+                  ✅ Maximize coverage
+                </button>
+                <button
+                  className={
+                    "radio-pill " + (calloutStrategy === "cost" ? "active" : "")
+                  }
+                  onClick={() => setCalloutStrategy("cost")}
+                >
+                  💰 Minimize labour cost
+                </button>
+                <button
+                  className={
+                    "radio-pill " + (calloutStrategy === "case" ? "active" : "")
+                  }
+                  onClick={() => setCalloutStrategy("case")}
+                >
+                  🧩 Case dependent
+                </button>
+                <div className="muted-text">
+                  Case dependent triggers live decision requests in the Callouts tab
+                  when coverage in a block falls below your target.
+                </div>
+              </div>
+
+              <div className="section-title">Attendance & lateness rules</div>
+              <div className="mini-metric-row">
+                <div className="mini-metric">
+                  Check-in prompt
+                  <span className="value">2 hours before shift</span>
+                </div>
+                <div className="mini-metric">
+                  Travel confirmation
+                  <span className="value">1 hour before shift</span>
+                </div>
+                <div className="mini-metric">
+                  Callout threshold
+                  <span className="value">30 minutes before shift</span>
+                </div>
+                <div className="mini-metric">
+                  Coverage rate target
+                  <span className="value">
+                    {Math.round(COVERAGE_TARGET * 100)}%
+                  </span>
+                </div>
+              </div>
+              <div className="muted-text">
+                Callouts are only issued when both check-in and travel confirmations
+                are missed and coverage would drop below target in a block.
+              </div>
+            </div>
+
+            <div className="card soft" style={{ marginTop: 10 }}>
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Pricing & incentives control</div>
+                  <div className="card-subtitle">
+                    Adjust driver premiums and rider contributions. These drive the
+                    cost panel on the Home tab.
+                  </div>
+                </div>
+              </div>
+
+              <div className="slider-row">
+                <div>
+                  <div className="input-label">
+                    Driver role premium (per rider pick-up)
+                  </div>
+                  <div className="input-inline">
+                    <input
+                      type="number"
+                      className="number-input"
+                      min="0"
+                      step="0.5"
+                      value={driverRate}
+                      onChange={(e) =>
+                        setDriverRate(
+                          Number.isNaN(parseFloat(e.target.value))
+                            ? 0
+                            : parseFloat(e.target.value)
+                        )
+                      }
+                    />
+                    <span className="small-label">$/rider</span>
+                    <input
+                      className="slider"
+                      type="range"
+                      min="2"
+                      max="15"
+                      step="0.5"
+                      value={driverRate}
+                      onChange={(e) =>
+                        setDriverRate(parseFloat(e.target.value))
+                      }
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="input-label">
+                    Rider contribution (per carpooled ride)
+                  </div>
+                  <div className="input-inline">
+                    <input
+                      type="number"
+                      className="number-input"
+                      min="0"
+                      step="0.5"
+                      value={riderContribution}
+                      onChange={(e) =>
+                        setRiderContribution(
+                          Number.isNaN(parseFloat(e.target.value))
+                            ? 0
+                            : parseFloat(e.target.value)
+                        )
+                      }
+                    />
+                    <span className="small-label">$/ride</span>
+                    <input
+                      className="slider"
+                      type="range"
+                      min="0"
+                      max="6"
+                      step="0.5"
+                      value={riderContribution}
+                      onChange={(e) =>
+                        setRiderContribution(parseFloat(e.target.value))
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="card soft">
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Tracking & privacy summary</div>
+                  <div className="card-subtitle">
+                    Company-level defaults for carpool vs. non-carpool workers.
+                  </div>
+                </div>
+              </div>
+              <div className="mini-metric-row">
+                <div className="mini-metric">
+                  Carpool trips
+                  <span className="value">
+                    Drivers & riders always visible while on route
+                  </span>
+                </div>
+                <div className="mini-metric">
+                  Non-carpool employees
+                  <span className="value">
+                    Live tracking opt-in, otherwise prompts only
+                  </span>
+                </div>
+              </div>
+              <div className="muted-text">
+                Commovo only tracks live locations when a worker consents or is in a
+                carpool trip; otherwise, time-based prompts power attendance and
+                callout logic.
+              </div>
+            </div>
+
+            <div className="card" style={{ marginTop: 10 }}>
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Integrations</div>
+                  <div className="card-subtitle">
+                    Systems Commovo reads from to stay in sync.
+                  </div>
+                </div>
+              </div>
+              <div className="mini-metric-row">
+                <div className="mini-metric">
+                  Leave management
+                  <span className="value">Connected (read-only)</span>
+                </div>
+              </div>
+              <div className="muted-text">
+                Approved leave (vacation, sick) is imported to remove affected
+                workers from carpool and callout pools. Commovo does not manage
+                leave requests itself.
+              </div>
+            </div>
+
+            <div className="card" style={{ marginTop: 10 }}>
+              <div className="card-header-row">
+                <div>
+                  <div className="card-title">Exports</div>
+                  <div className="card-subtitle">
+                    Example export types from a full implementation.
+                  </div>
+                </div>
+              </div>
+              <div className="mini-metric-row">
+                <div className="mini-metric">
+                  Driver payouts
+                  <span className="value">CSV / payroll-ready</span>
+                </div>
+                <div className="mini-metric">
+                  Rider contributions
+                  <span className="value">Deduction summary</span>
+                </div>
+                <div className="mini-metric">
+                  Other reports
+                  <span className="value">Coverage & callout report</span>
+                </div>
+              </div>
+              <div className="muted-text">
+                In this prototype, exports are placeholders only. In production, each
+                card would trigger a file download or handoff to payroll.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    function App() {
+      const [view, setView] = useState("home"); // home, callouts, monitoring, workforce, account
+      const [calloutStrategy, setCalloutStrategy] = useState("coverage");
+      const [driverRate, setDriverRate] = useState(8);
+      const [riderContribution, setRiderContribution] = useState(0);
+
+      const [selectedMonitoringBlockId, setSelectedMonitoringBlockId] =
+        useState("b2");
+      const [selectedCalloutsBlockId, setSelectedCalloutsBlockId] =
+        useState("cb1");
+
+      function openMonitoring(blockId) {
+        setSelectedMonitoringBlockId(blockId);
+        setView("monitoring");
+      }
+
+      function openCallouts(blockId) {
+        setSelectedCalloutsBlockId(blockId);
+        setView("callouts");
+      }
+
+      return (
+        <div className="app-shell">
+          <div className="top-row">
+            <div className="brand-block">
+              <div className="brand-main">
+                <div className="brand-logo-circle">C</div>
+                <div>
+                  <div className="brand-name">Commovo</div>
+                  <div className="brand-subtitle">
+                    Employee-powered carpools, overnight monitoring, and AI-driven
+                    callouts for factory operations.
+                  </div>
+                </div>
+              </div>
+              <div className="meta-line" style={{ marginTop: 4 }}>
+                Service hours: <strong>12:00 am – 5:00 am</strong> • factory
+                overnight monitoring sample • 186 employees.
+              </div>
+            </div>
+
+            <div className="view-tabs">
+              <button
+                className={
+                  "view-tab-btn " + (view === "home" ? "active" : "")
+                }
+                onClick={() => setView("home")}
+              >
+                <span className="icon">⌂</span>
+                Home
+              </button>
+              <button
+                className={
+                  "view-tab-btn " + (view === "callouts" ? "active" : "")
+                }
+                onClick={() => setView("callouts")}
+              >
+                <span className="icon">📞</span>
+                Callouts
+              </button>
+              <button
+                className={
+                  "view-tab-btn " + (view === "monitoring" ? "active" : "")
+                }
+                onClick={() => setView("monitoring")}
+              >
+                <span className="icon">🚗</span>
+                Monitoring
+              </button>
+              <button
+                className={
+                  "view-tab-btn " + (view === "workforce" ? "active" : "")
+                }
+                onClick={() => setView("workforce")}
+              >
+                <span className="icon">📋</span>
+                Workforce Scheduling
+              </button>
+              <button
+                className={
+                  "view-tab-btn " + (view === "account" ? "active" : "")
+                }
+                onClick={() => setView("account")}
+              >
+                <span className="icon">⚙</span>
+                Account
+              </button>
+            </div>
+          </div>
+
+          {view === "home" && (
+            <HomeView
+              shiftBlocks={SHIFT_BLOCKS}
+              calloutBlocks={CALLOUT_BLOCKS}
+              onOpenMonitoringBlock={openMonitoring}
+              onOpenCalloutsBlock={openCallouts}
+              calloutStrategy={calloutStrategy}
+              driverRate={driverRate}
+              riderContribution={riderContribution}
+            />
+          )}
+          {view === "callouts" && (
+            <CalloutsView
+              calloutStrategy={calloutStrategy}
+              setCalloutStrategy={setCalloutStrategy}
+              calloutBlocks={CALLOUT_BLOCKS}
+              shiftBlocks={SHIFT_BLOCKS}
+              initialSelectedBlockId={selectedCalloutsBlockId}
+            />
+          )}
+          {view === "monitoring" && (
+            <MonitoringView
+              shiftBlocks={SHIFT_BLOCKS}
+              selectedBlockId={selectedMonitoringBlockId}
+              setSelectedBlockId={setSelectedMonitoringBlockId}
+            />
+          )}
+          {view === "workforce" && <WorkforceView />}
+          {view === "account" && (
+            <AccountView
+              calloutStrategy={calloutStrategy}
+              setCalloutStrategy={setCalloutStrategy}
+              driverRate={driverRate}
+              setDriverRate={setDriverRate}
+              riderContribution={riderContribution}
+              setRiderContribution={setRiderContribution}
+            />
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
